@@ -23,7 +23,8 @@ export default function SwaggerDocSection() {
                             <Tab>Preview Swagger Documentation</Tab>
                         </TabList>
                         <TabPanel>
-                            <div className="modal-content" id="swaggerUI" style={{ "backgroundColor": "rgb(23, 25, 31)", "height": "375px", "overflow": "auto" }}>
+                            {/* <div className="modal-content" id="swaggerUI" style={{ "backgroundColor": "rgb(23, 25, 31)", "height": "375px", "overflow": "auto" }}> */}
+                            <div className="modal-content" id="swaggerUI" style={{ "backgroundColor": "#282c34", "height": "375px", "overflow": "auto" }}>
                                 <ExplorerComponent />
                             </div>
                         </TabPanel>

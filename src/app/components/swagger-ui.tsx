@@ -8,7 +8,7 @@ import { pluralize } from "../utils/pluralize";
 
 export default function SwaggerUIComponent({ }: {}) {
 
-    const { projectName, projectDescription, dependencies, features } = useFastAPIProjectContext();
+    const { projectName, projectDescription, pythonVersion, dependencies, features } = useFastAPIProjectContext();
     let words = projectName.split('-');
     let projectTitle = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
     let featuresDoc: Array<any> = [];
@@ -208,10 +208,12 @@ export default function SwaggerUIComponent({ }: {}) {
     specification.components.schemas[schemaCreateName] = genericModule.schemas.schemaCreateName;
 
     return (
-        <SwaggerUI
-            // url="https://petstore.swagger.io/v2/swagger.json"
-            spec={specification}
-        />
+        <>
+            <SwaggerUI
+                // url="https://petstore.swagger.io/v2/swagger.json"
+                spec={specification}
+            />
+        </>
     )
 
 }

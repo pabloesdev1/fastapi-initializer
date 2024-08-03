@@ -5,12 +5,18 @@ import { createContext, useState, useContext, ReactNode } from 'react';
 interface FastAPIProjectContextProps {
     projectName: string;
     projectDescription: string;
+    projectType: string;
+    pythonVersion: string;
     dependencies: Object[];
     features: Object,
+    projectFilesStructure: Object,
     setProjectName: (projectName: string) => void;
     setProjectDescription: (projectDescription: string) => void;
+    setPythonVersion: (pythonVersion: string) => void;
+    setProjectType: (projectType: string) => void;
     setDependencies: (dependencies: Object[]) => void;
     setFeatures: (features: Object) => void;
+    setProjectFilesStructure: (projectFilesStructure: Object) => void;
 }
 
 const FastAPIProjectContext = createContext<FastAPIProjectContextProps | undefined>(undefined);
@@ -18,11 +24,18 @@ const FastAPIProjectContext = createContext<FastAPIProjectContextProps | undefin
 export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) => {
     const [projectName, setProjectName] = useState<string>('my-fastapi-app');
     const [projectDescription, setProjectDescription] = useState<string>('FastAPI app built usign FastAPI Initializr');
+    const [projectType, setProjectType] = useState<string>("pip");
+    const [pythonVersion, setPythonVersion] = useState<string>("3.12");
     const [dependencies, setDependencies] = useState<Object[]>([
         {
             "name": "fastapi",
             "summary": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
-            "version": "0.111.1"
+            "version": "0.112.0"
+        },
+        {
+            "name": "uvicorn",
+            "summary": "The lightning-fast ASGI server",
+            "version": "0.30.5"
         }
     ]);
     const [features, setFeatures] = useState<Object>(
@@ -37,15 +50,19 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
             }
         }
     );
+    const [projectFilesStructure, setProjectFilesStructure] = useState<Object>({});
 
     return (
         <FastAPIProjectContext.Provider
             value={{
                 projectName,
                 projectDescription,
+                pythonVersion,
+                projectType,
                 dependencies,
                 features,
-                setProjectName, setProjectDescription, setDependencies, setFeatures
+                projectFilesStructure,
+                setProjectName, setProjectDescription, setPythonVersion, setProjectType, setDependencies, setFeatures, setProjectFilesStructure
             }}
         >
             {children}

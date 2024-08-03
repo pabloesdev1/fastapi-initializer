@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import HeaderSection from "./components/sections/header";
 import ProjectDataSection from "./components/sections/project-data";
-import { FastAPIProjectProvider } from "./contexts/project";
+import { FastAPIProjectProvider, useFastAPIProjectContext } from "./contexts/project";
 import SwaggerDocSection from "./components/sections/swagger-doc";
 import DependenciesSection from "./components/sections/dependencies";
 
@@ -33,12 +33,12 @@ export default function Home() {
 
         <div className="row mt-5">
           {/* Left Section */}
-          <div className="col-sm-12 col-md-6 col-lg-6">
+          <div className="col-sm-12 col-md-5 col-lg-5"  style={{paddingRight:30}}>
             <ProjectDataSection />
           </div>
 
           {/* Right Section */}
-          <div className="col-sm-12 col-md-6 col-lg-6">
+          <div className="col-sm-12 col-md-7 col-lg-7">
             <DependenciesSection />
             <SwaggerDocSection />
           </div>

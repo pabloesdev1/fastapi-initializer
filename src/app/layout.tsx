@@ -8,7 +8,8 @@ const inter = Inter({ subsets: ["latin"] });
 const styles = {
   backgroundColor: 'hsla(225deg, 15%, 14%, 1)',
   color: 'white',
-  padding: '50px'
+  padding: '50px',
+  fontSize: '0.9rem'
 }
 
 export const metadata: Metadata = {

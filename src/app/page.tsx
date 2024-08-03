@@ -1,12 +1,34 @@
 import Image from "next/image";
-import styles from "./page.module.css";
+// import styles from "./page.module.css";
 import HeaderSection from "./components/header";
+import ProjectDataSection from "./components/project-data";
+import { FastAPIProjectProvider } from "./contexts/project";
+import SwaggerDocSection from "./components/swagger-doc";
+import DependenciesSection from "./components/dependencies";
+
 
 export default function Home() {
   return (
     <main>
+      <FastAPIProjectProvider>
+        <div className="row">
+          <HeaderSection />
+        </div>
 
-      <HeaderSection/>
+        <div className="row mt-5">
+          {/* Left Section */}
+          <div className="col-sm-12 col-md-6 col-lg-6">
+            <ProjectDataSection />
+          </div>
+
+          {/* Right Section */}
+          <div className="col-sm-12 col-md-6 col-lg-6">
+            <DependenciesSection />
+            <SwaggerDocSection />
+          </div>
+        </div>
+
+      </FastAPIProjectProvider>
 
       {/* <div className={styles.description}>
         <p>

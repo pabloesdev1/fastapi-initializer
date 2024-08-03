@@ -6,9 +6,11 @@ interface FastAPIProjectContextProps {
     projectName: string;
     projectDescription: string;
     dependencies: Object[];
+    features: Object,
     setProjectName: (projectName: string) => void;
     setProjectDescription: (projectDescription: string) => void;
     setDependencies: (dependencies: Object[]) => void;
+    setFeatures: (features: Object) => void;
 }
 
 const FastAPIProjectContext = createContext<FastAPIProjectContextProps | undefined>(undefined);
@@ -23,6 +25,18 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
             "version": "0.111.1"
         }
     ]);
+    const [features, setFeatures] = useState<Object>(
+        {
+            "Item": {
+                "fields": [
+                    { "name": "id", "type": "integer" },
+                    { "name": "name", "type": "string" },
+                    { "name": "description", "type": "string" },
+                ],
+                "methods": ["get", "post", "put", "delete"]
+            }
+        }
+    );
 
     return (
         <FastAPIProjectContext.Provider
@@ -30,7 +44,8 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
                 projectName,
                 projectDescription,
                 dependencies,
-                setProjectName, setProjectDescription, setDependencies
+                features,
+                setProjectName, setProjectDescription, setDependencies, setFeatures
             }}
         >
             {children}

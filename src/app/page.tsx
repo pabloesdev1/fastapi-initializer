@@ -1,10 +1,10 @@
 import Image from "next/image";
 // import styles from "./page.module.css";
-import HeaderSection from "./components/header";
-import ProjectDataSection from "./components/project-data";
+import HeaderSection from "./components/sections/header";
+import ProjectDataSection from "./components/sections/project-data";
 import { FastAPIProjectProvider } from "./contexts/project";
-import SwaggerDocSection from "./components/swagger-doc";
-import DependenciesSection from "./components/dependencies";
+import SwaggerDocSection from "./components/sections/swagger-doc";
+import DependenciesSection from "./components/sections/dependencies";
 
 
 export default function Home() {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { useFastAPIProjectContext } from "../contexts/project";
+import { useFastAPIProjectContext } from "../../contexts/project";
 
 export default function ProjectDataSection() {
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useFastAPIProjectContext } from "../contexts/project";
+import { useFastAPIProjectContext } from "../../contexts/project";
 
 export default function DependenciesSection() {
 

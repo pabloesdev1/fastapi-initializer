@@ -1,4 +1,4 @@
-import CommandButtonComponent from "./comamnd-button";
+import CommandButtonComponent from "../comamnd-button";
 
 export default function HeaderSection() {
 

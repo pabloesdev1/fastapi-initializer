@@ -7,10 +7,11 @@ import { pluralize } from "../utils/pluralize";
 import { TreeView } from '@primer/react'
 
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import "../styles/atom-one-dark.css";
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 import { useEffect, useState } from "react";
+import { coy } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 
 
 
@@ -26,7 +27,7 @@ export default function ExplorerComponent({ }: {}) {
             "name": "app",
             "content": {
                 "schemas": {
-                    "name": "app/schemas", 
+                    "name": "app/schemas",
                     "content": {
                         "__init__.py": {
                             "name": "app/schemas/__init__.py",
@@ -34,7 +35,7 @@ export default function ExplorerComponent({ }: {}) {
                         },
                         "item.py": {
                             "name": "app/schemas/item.py",
-                            "content": "from pydantic import BaseModel\m\nclass Item(BaseModel): ..."
+                            "content": "from pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str\n"
                         }
                     }
                 },
@@ -65,7 +66,7 @@ export default function ExplorerComponent({ }: {}) {
         return Object.entries(node).map(([key, value]) => {
             if (typeof value.content === 'object') {
                 return (
-                    <TreeView.Item id={value.name} key={value.name} defaultExpanded  onSelect={()=> {setCurrentFile(value.name)}}>
+                    <TreeView.Item id={value.name} key={value.name} defaultExpanded onSelect={() => { setCurrentFile(value.name) }}>
                         <TreeView.LeadingVisual>
                             <TreeView.DirectoryIcon />
                         </TreeView.LeadingVisual>
@@ -77,7 +78,7 @@ export default function ExplorerComponent({ }: {}) {
                 );
             }
             return (
-                <TreeView.Item id={value.name} key={value.name} onSelect={()=> {setCurrentFile(value.name)}}>
+                <TreeView.Item id={value.name} key={value.name} onSelect={() => { setCurrentFile(value.name) }}>
                     {/* <TreeView.LeadingVisual>
                   <TreeView.FileIcon />
                 </TreeView.LeadingVisual> */}
@@ -89,14 +90,14 @@ export default function ExplorerComponent({ }: {}) {
 
     const findFileContent = (tree: TreeNodeMap, fileName: string): string | null => {
         for (const key in tree) {
-          const node = tree[key];
-          if (node.name === fileName) {
-            return typeof node.content === 'string' ? node.content : null;
-          }
-          if (typeof node.content === 'object') {
-            const content = findFileContent(node.content, fileName);
-            if (content) return content;
-          }
+            const node = tree[key];
+            if (node.name === fileName) {
+                return typeof node.content === 'string' ? node.content : null;
+            }
+            if (typeof node.content === 'object') {
+                const content = findFileContent(node.content, fileName);
+                if (content) return content;
+            }
         }
         return null;
     };
@@ -105,11 +106,11 @@ export default function ExplorerComponent({ }: {}) {
         const content = findFileContent(projectTree, currentFile);
         setFileContent(content);
     }, [currentFile]);
-      
+
     return (
         <>
-            <div className="row container mt-3">
-                <div className="col-lg-3 col-md-3 col-sm-3">
+            <div className="row container">
+                <div className="col-lg-3 col-md-3 col-sm-3 mt-3">
                     <TreeView aria-label="Files">
                         {renderTree(projectTree)}
 
@@ -119,7 +120,16 @@ export default function ExplorerComponent({ }: {}) {
                     {/* <Highlight className='python' showLineNumbers>
                         {fileContent}
                     </Highlight> */}
-                    <SyntaxHighlighter language="python"  showLineNumbers style={oneDark}>
+                    <div className="row p-2" style={{backgroundColor: "#212121", fontSize: 10}}>
+                        <div className="col-sm-10">python</div>
+                        <div className="col-sm-2">
+                            <CopyToClipboard text={fileContent}>
+                                <button style={{backgroundColor:"transparent", "border": "none", "color":"white", }} type="button">Copy</button>
+                            </CopyToClipboard>
+                        </div>
+                    </div>
+
+                    <SyntaxHighlighter language="python" showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop:15, borderRadius: '5px', padding: '0px' }}>
                         {fileContent}
                     </SyntaxHighlighter>
                 </div>

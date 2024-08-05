@@ -9,6 +9,7 @@ const styles = {
   backgroundColor: 'hsla(225deg, 15%, 14%, 1)',
   color: 'white',
   padding: '50px',
+  paddingTop: "30px",
   fontSize: '0.9rem'
 }
 

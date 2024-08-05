@@ -1,20 +1,36 @@
 "use client";
 
-import { createContext, useState, useContext, ReactNode } from 'react';
+import { createContext, useState, useContext, ReactNode, useEffect } from 'react';
+
+type Dependencie = {
+    name: string;
+    summary: string;
+    version: string;
+};
 
 interface FastAPIProjectContextProps {
     projectName: string;
     projectDescription: string;
     projectType: string;
     pythonVersion: string;
-    dependencies: Object[];
+    fastapiVersion: string;
+    includeOAuth2: boolean,
+    includeDatabase: boolean,
+    dockerizeApp: boolean,
+    includeCICD: boolean,
+    dependencies: Dependencie[];
     features: Object,
     projectFilesStructure: Object,
     setProjectName: (projectName: string) => void;
     setProjectDescription: (projectDescription: string) => void;
     setPythonVersion: (pythonVersion: string) => void;
+    setFastapiVersion: (fastapiLastVersion: string) => void;
+    setIncludeOAuth2: (oauth2: boolean) => void;
+    setIncludeDatabase: (oauth2: boolean) => void;
+    setDockerizeApp: (oauth2: boolean) => void;
+    setIncludeCICD: (oauth2: boolean) => void;
     setProjectType: (projectType: string) => void;
-    setDependencies: (dependencies: Object[]) => void;
+    setDependencies: (dependencies: Dependencie[]) => void;
     setFeatures: (features: Object) => void;
     setProjectFilesStructure: (projectFilesStructure: Object) => void;
 }
@@ -26,7 +42,12 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
     const [projectDescription, setProjectDescription] = useState<string>('FastAPI app built usign FastAPI Initializr');
     const [projectType, setProjectType] = useState<string>("pip");
     const [pythonVersion, setPythonVersion] = useState<string>("3.12");
-    const [dependencies, setDependencies] = useState<Object[]>([
+    const [fastapiVersion, setFastapiVersion] = useState<string>("");
+    const [includeOAuth2, setIncludeOAuth2] = useState<boolean>(false);
+    const [includeDatabase, setIncludeDatabase] = useState<boolean>(false);
+    const [dockerizeApp, setDockerizeApp] = useState<boolean>(false);
+    const [includeCICD, setIncludeCICD] = useState<boolean>(false);
+    const [dependencies, setDependencies] = useState<Dependencie[]>([
         {
             "name": "fastapi",
             "summary": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
@@ -52,17 +73,39 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
     );
     const [projectFilesStructure, setProjectFilesStructure] = useState<Object>({});
 
+    // useEffect(() => {
+    //     fetch("https://api.github.com/repositories/160919119/releases")
+    //         .then((response) => response.json())
+    //         .then((data) => { setFastapiVersion(data[0].tag_name) });
+    // }, [])
+
     return (
         <FastAPIProjectContext.Provider
             value={{
                 projectName,
                 projectDescription,
-                pythonVersion,
                 projectType,
+                pythonVersion,
+                fastapiVersion,
+                includeOAuth2,
+                includeDatabase,
+                dockerizeApp,
+                includeCICD,
                 dependencies,
                 features,
                 projectFilesStructure,
-                setProjectName, setProjectDescription, setPythonVersion, setProjectType, setDependencies, setFeatures, setProjectFilesStructure
+                setProjectName,
+                setProjectDescription,
+                setProjectType,
+                setPythonVersion,
+                setFastapiVersion,
+                setIncludeOAuth2,
+                setIncludeDatabase,
+                setDockerizeApp,
+                setIncludeCICD,
+                setDependencies,
+                setFeatures,
+                setProjectFilesStructure
             }}
         >
             {children}

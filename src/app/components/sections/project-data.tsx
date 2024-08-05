@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useFastAPIProjectContext } from "../../contexts/project";
 
 export default function ProjectDataSection() {
@@ -10,12 +10,25 @@ export default function ProjectDataSection() {
         projectDescription,
         projectType,
         pythonVersion,
+        // fastapiVersion,
+        includeOAuth2,
+        includeDatabase,
+        dockerizeApp,
+        includeCICD,
         dependencies,
         setProjectName,
         setProjectDescription,
-        setPythonVersion, setProjectType,
+        setProjectType,
+        setPythonVersion,
+        setFastapiVersion,
+        setIncludeOAuth2,
+        setIncludeDatabase,
+        setDockerizeApp,
+        setIncludeCICD,
         setDependencies,
     } = useFastAPIProjectContext();
+    const [fastapiLastVersion, setFastapiLastVersion] = useState<string[]>([]);
+    const [fastapiLastestVersions, setFastapiLastestVersions] = useState<string[]>([]);
 
     const inputStyles = {
         "border": "none",
@@ -23,6 +36,21 @@ export default function ProjectDataSection() {
         "background": "transparent",
         "color": "white"
     }
+
+    useEffect(() => {
+        fetch("https://api.github.com/repositories/160919119/releases")
+            .then((response) => response.json())
+            .then((data) => {
+                setFastapiLastVersion(data[0].tag_name);
+                const lastestReleases: Array<Object> = data.slice(1, 5);
+                const tagNames = lastestReleases.map((element: any) => element.tag_name);
+                setFastapiLastestVersions(tagNames);
+                const updatedDependencies = dependencies.map(dep =>
+                    dep.name === "fastapi" ? { ...dep, version: data[0].tag_name } : dep
+                );
+                setDependencies(updatedDependencies);
+            });
+    }, []);
 
     return (
         <>
@@ -82,6 +110,78 @@ export default function ProjectDataSection() {
                     </div>
                 </div>
             </div>
+
+            {/* FastAPI Version Section */}
+            <div className="row mb-5">
+                <label className="mb-2"><b>FastAPI</b></label>
+                <div className="col">
+                    <div className="form-check form-check-inline">
+                        <input className="form-check-input" type="radio" name="fastapiVersion"
+                            value={fastapiLastVersion} defaultChecked
+                            onChange={e => { setFastapiVersion(e.target.value) }} />
+                        <label className="form-check-label" htmlFor="inlineRadio2">{fastapiLastVersion} (latest)</label>
+                    </div>
+                    {
+                        fastapiLastestVersions.map((version: string) =>
+                            <div key={version} className="form-check form-check-inline">
+                                <input className="form-check-input" type="radio" name="fastapiVersion"
+                                    value={version}
+                                    onChange={e => { setFastapiVersion(e.target.value) }} />
+                                <label className="form-check-label" htmlFor="inlineRadio2">{version}</label>
+                            </div>
+                        )
+                    }
+                </div>
+            </div>
+
+            {/* Extra FastAPi features section */}
+            <div className="row mb-5">
+                <label className="mb-2"><b>Extra FastAPI features</b></label>
+                <div className="col">
+                    <div className="form-check form-switch row">
+                        <div className="col-sm-12">
+                            <input className="form-check-input" type="checkbox" id="oauth2" checked={includeOAuth2}
+                                onChange={e => { setIncludeOAuth2(!includeOAuth2) }} />
+                            <label className="form-check-label" htmlFor="oauth2">OAuth2 Authentication</label>
+                        </div>
+                    </div>
+                    <div className="form-check form-switch row mt-2">
+                        <div className="col-sm-12">
+                            <input className="form-check-input" type="checkbox" id="database" disabled checked={includeDatabase}
+                                onChange={e => { setIncludeDatabase(!includeDatabase) }} />
+                            <label className="form-check-label" htmlFor="database">Include DB</label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {/* Project CICD settings section */}
+            <div className="row mb-4">
+                <label className="mb-2"><b>Other settings (Optional)</b></label>
+                <div className="col">
+                    <div className="form-check form-switch row">
+                        <div className="col-sm-12">
+                            <input className="form-check-input" type="checkbox" id="dockerizeApp" checked={dockerizeApp}
+                                onChange={e => { setDockerizeApp(!dockerizeApp) }} />
+                            <label className="form-check-label" htmlFor="dockerizeApp">Dockerize app</label>
+                        </div>
+                    </div>
+                    <div className="form-check form-switch row mt-2">
+                        <div className="col-sm-12">
+                            <input className="form-check-input" type="checkbox" id="cicd" disabled checked={includeCICD}
+                                onChange={e => { setIncludeCICD(!includeCICD) }} />
+                            <label className="form-check-label" htmlFor="cicd">CICD Workflow (Github)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {dependencies.map((dependencie: any) =>
+                <div key={dependencie.name} className="form-check form-check-inline">
+                    {dependencie.name}: {dependencie.version}
+                </div>
+            )}
+
         </>
     )
 }

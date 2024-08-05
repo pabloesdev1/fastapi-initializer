@@ -4,6 +4,8 @@ import SwaggerUI from "swagger-ui-react";
 import "swagger-ui-react/swagger-ui.css"
 import { useFastAPIProjectContext } from "../contexts/project";
 import { pluralize } from "../utils/pluralize";
+import { FilesManager } from "../utils/files-manager";
+
 import { TreeView } from '@primer/react'
 
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -17,12 +19,12 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 
 export default function ExplorerComponent({ }: {}) {
 
-    const { projectName, projectDescription, pythonVersion, dependencies, features } = useFastAPIProjectContext();
+    const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dependencies, features } = useFastAPIProjectContext();
     const [currentFile, setCurrentFile] = useState("app/main.py");
     const [fileContent, setFileContent] = useState<string | null>(null);
 
 
-    let projectTree = {
+    let projectTree: any = {
         "app": {
             "name": "app",
             "content": {
@@ -49,10 +51,10 @@ export default function ExplorerComponent({ }: {}) {
                 }
             }
         },
-        "requirements.txt": {
-            "name": "requirements.txt",
-            "content": "fastapi==0.102.1\nuvicorn"
-        }
+        // "requirements.txt": {
+        //     "name": "requirements.txt",
+        //     "content": ""
+        // }
     }
     type TreeNode = {
         name: string;
@@ -107,6 +109,20 @@ export default function ExplorerComponent({ }: {}) {
         setFileContent(content);
     }, [currentFile]);
 
+    const filesManager = new FilesManager();
+    if (projectType === "pip"){
+        projectTree = {...projectTree, "requirements.txt": {
+            "name": "requirements.txt",
+            "content": filesManager.createRequirementsFile(fastapiVersion, dependencies)
+        }}
+    }
+    else if(projectType=="poetry"){
+        projectTree = {...projectTree, "pyproject.toml": {
+            "name": "pyproject.toml",
+            "content": filesManager.createPyProjectFile(projectName, projectDescription, pythonVersion, fastapiVersion, dependencies)
+        }}
+    }
+
     return (
         <>
             <div className="row container">
@@ -117,9 +133,6 @@ export default function ExplorerComponent({ }: {}) {
                     </TreeView>
                 </div>
                 <div className="col-lg-9 col-md-9 col-sm-9">
-                    {/* <Highlight className='python' showLineNumbers>
-                        {fileContent}
-                    </Highlight> */}
                     <div className="row p-2" style={{backgroundColor: "#212121", fontSize: 10}}>
                         <div className="col-sm-10">python</div>
                         <div className="col-sm-2">

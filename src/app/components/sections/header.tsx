@@ -1,3 +1,4 @@
+import Image from "next/image";
 import CommandButtonComponent from "../comamnd-button";
 
 export default function HeaderSection() {
@@ -6,8 +7,8 @@ export default function HeaderSection() {
         <>
             <div className="col-sm-6">
                 <h1>
-                    <img src="https://cdn.worldvectorlogo.com/logos/fastapi.svg" width="40px" alt="" />
-                    <span id="fastapi-text">FastAPI</span> Initializr
+                    <Image src={"https://cdn.worldvectorlogo.com/logos/fastapi.svg"} width={35} height={35} alt=""/>
+                    <span style={{paddingLeft:10}} id="fastapi-text">FastAPI</span> Initializr
                 </h1>
             </div>
             <div className="col-sm-6">

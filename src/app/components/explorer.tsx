@@ -143,7 +143,7 @@ export default function ExplorerComponent({ }: {}) {
                     </div>
 
                     <SyntaxHighlighter language="python" showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop:15, borderRadius: '5px', padding: '0px' }}>
-                        {fileContent}
+                        {fileContent?fileContent:""}
                     </SyntaxHighlighter>
                 </div>
             </div>

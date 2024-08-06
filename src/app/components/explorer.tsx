@@ -21,7 +21,7 @@ export default function ExplorerComponent({ }: {}) {
 
     const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dependencies, features } = useFastAPIProjectContext();
     const [currentFile, setCurrentFile] = useState("app/main.py");
-    const [fileContent, setFileContent] = useState<string | null>(null);
+    const [fileContent, setFileContent] = useState<string | null>("");
 
 
     let projectTree: any = {
@@ -136,7 +136,7 @@ export default function ExplorerComponent({ }: {}) {
                     <div className="row p-2" style={{backgroundColor: "#212121", fontSize: 10}}>
                         <div className="col-sm-10">python</div>
                         <div className="col-sm-2">
-                            <CopyToClipboard text={fileContent}>
+                            <CopyToClipboard text={fileContent?fileContent:""}>
                                 <button style={{backgroundColor:"transparent", "border": "none", "color":"white", }} type="button">Copy</button>
                             </CopyToClipboard>
                         </div>

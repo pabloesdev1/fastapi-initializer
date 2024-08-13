@@ -1,27 +1,28 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import SwaggerUI from "swagger-ui-react";
-import "swagger-ui-react/swagger-ui.css"
-import { useFastAPIProjectContext } from "../contexts/project";
-import { pluralize } from "../utils/pluralize";
-import { FilesManager } from "../utils/files-manager";
-
 import { TreeView } from '@primer/react'
-
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-
-import { useEffect, useState } from "react";
 import { coy } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import "swagger-ui-react/swagger-ui.css"
+import ReactMarkdown from "react-markdown";
+
+import { pluralize } from "../utils/pluralize";
+import { FilesManager } from "../utils/files-manager";
+import { useFastAPIProjectContext } from "../contexts/project";
 
 
 
 export default function ExplorerComponent({ }: {}) {
 
-    const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dependencies, features } = useFastAPIProjectContext();
+    const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dockerizeApp, dependencies, features } = useFastAPIProjectContext();
     const [currentFile, setCurrentFile] = useState("app/main.py");
     const [fileContent, setFileContent] = useState<string | null>("");
+    const [fileType, setFileType] = useState<string>("");
+    const [projectComponents, setProjectComponent] = useState();
 
 
     let projectTree: any = {
@@ -104,12 +105,14 @@ export default function ExplorerComponent({ }: {}) {
         return null;
     };
 
+    const filesManager = new FilesManager();
+
     useEffect(() => {
         const content = findFileContent(projectTree, currentFile);
         setFileContent(content);
+        setFileType(filesManager.getFileType(currentFile));
     }, [currentFile]);
 
-    const filesManager = new FilesManager();
     if (projectType === "pip"){
         projectTree = {...projectTree, "requirements.txt": {
             "name": "requirements.txt",
@@ -122,6 +125,10 @@ export default function ExplorerComponent({ }: {}) {
             "content": filesManager.createPyProjectFile(projectName, projectDescription, pythonVersion, fastapiVersion, dependencies)
         }}
     }
+    projectTree = {...projectTree, "README.md": {
+        "name": "README.md",
+        "content": filesManager.createReadmeFile(projectType, projectName, projectDescription, pythonVersion, dockerizeApp)
+    }}
 
     return (
         <>
@@ -129,12 +136,11 @@ export default function ExplorerComponent({ }: {}) {
                 <div className="col-lg-3 col-md-3 col-sm-3 mt-3">
                     <TreeView aria-label="Files">
                         {renderTree(projectTree)}
-
                     </TreeView>
                 </div>
                 <div className="col-lg-9 col-md-9 col-sm-9">
                     <div className="row p-2" style={{backgroundColor: "#212121", fontSize: 10}}>
-                        <div className="col-sm-10">python</div>
+                        <div className="col-sm-10">{fileType?fileType:""}</div>
                         <div className="col-sm-2">
                             <CopyToClipboard text={fileContent?fileContent:""}>
                                 <button style={{backgroundColor:"transparent", "border": "none", "color":"white", }} type="button">Copy</button>
@@ -142,9 +148,12 @@ export default function ExplorerComponent({ }: {}) {
                         </div>
                     </div>
 
-                    <SyntaxHighlighter language="python" showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop:15, borderRadius: '5px', padding: '0px' }}>
+                    <SyntaxHighlighter language={fileType?fileType:""} showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop:15, borderRadius: '5px', padding: '0px' }}>
                         {fileContent?fileContent:""}
                     </SyntaxHighlighter>
+
+                    {/* <ReactMarkdown>{fileContent}</ReactMarkdown> */}
+                        
                 </div>
             </div>
         </>

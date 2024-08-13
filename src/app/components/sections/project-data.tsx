@@ -176,11 +176,11 @@ export default function ProjectDataSection() {
                     </div>
                 </div>
             </div>
-            {dependencies.map((dependencie: any) =>
+            {/* {dependencies.map((dependencie: any) =>
                 <div key={dependencie.name} className="form-check form-check-inline">
                     {dependencie.name}: {dependencie.version}
                 </div>
-            )}
+            )} */}
 
         </>
     )

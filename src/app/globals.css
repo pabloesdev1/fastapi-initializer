@@ -2,6 +2,24 @@
   color: #009485;
 }
 
+input[type="radio"]:checked {
+  background-color: #42bf9c; /* Color de fondo cuando está seleccionado */
+  border-color: #389589;
+}
+
+input[type="radio"]:checked::before {
+  /* content: ""; */
+  display: block;
+  border-radius: 50%;
+  background-color: white;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+}
+
+
+
+
 /* .values{
   border: none;
   border-bottom: 1px solid white;

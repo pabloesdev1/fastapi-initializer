@@ -8,13 +8,34 @@ export class FilesManager {
             "yaml": "yaml",
             "toml": "toml",
             "md": "markdown",
-            "txt": "text"
+            "txt": "text",
+            "env": "env"
         }
         const ext: string | undefined = filename.split(".").pop();
         if (ext){
             return types[ext];
         }
         return "python"
+    }
+
+    createDotEnvFile(projectName: string, includeDB: boolean){
+        let content = "";
+        content+="ENVIRONMENT=local\n"
+        content+=`PROJECT_NAME=${projectName}\n`
+        if (includeDB){
+            content+='\n# Postgres\nPOSTGRES_SERVER=localhost\nPOSTGRES_PORT=5432\nPOSTGRES_DB=mydb\nPOSTGRES_USER=postgres\nPOSTGRES_PASSWORD=changethis'
+        }
+        return content
+    }
+
+    createSettingsFile(projectName: string, includeDB: boolean){
+        let content = "";
+        content+="ENVIRONMENT=local"
+        content+=`PROJECT_NAME=${projectName}`
+        if (includeDB){
+            content+='# Postgres\nPOSTGRES_SERVER=localhost\nPOSTGRES_PORT=5432\nPOSTGRES_DB=mydb\nPOSTGRES_USER=postgres\nPOSTGRES_PASSWORD=changethis'
+        }
+        return content
     }
 
     createRequirementsFile(fastapiVersion: string, dependencies: Array<any>): string {

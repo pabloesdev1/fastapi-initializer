@@ -147,7 +147,7 @@ export default function ProjectDataSection() {
                     </div>
                     <div className="form-check form-switch row mt-2">
                         <div className="col-sm-12">
-                            <input className="form-check-input" type="checkbox" id="database" disabled checked={includeDatabase}
+                            <input className="form-check-input" type="checkbox" id="database" checked={includeDatabase}
                                 onChange={e => { setIncludeDatabase(!includeDatabase) }} />
                             <label className="form-check-label" htmlFor="database">Include DB</label>
                         </div>

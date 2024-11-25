@@ -18,7 +18,7 @@ import { useFastAPIProjectContext } from "../contexts/project";
 
 export default function ExplorerComponent({ }: {}) {
 
-    const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dockerizeApp, dependencies, features } = useFastAPIProjectContext();
+    const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dockerizeApp, includeDatabase, dependencies, features } = useFastAPIProjectContext();
     const [currentFile, setCurrentFile] = useState("app/main.py");
     const [fileContent, setFileContent] = useState<string | null>("");
     const [fileType, setFileType] = useState<string>("");
@@ -29,15 +29,54 @@ export default function ExplorerComponent({ }: {}) {
         "app": {
             "name": "app",
             "content": {
-                "schemas": {
-                    "name": "app/schemas",
+                "api": {
+                    "name": "app/api",
                     "content": {
                         "__init__.py": {
-                            "name": "app/schemas/__init__.py",
+                            "name": "app/api/__init__.py",
+                            "content": ""
+                        },
+                        "routes": {
+                            "name": "app/api/routes",
+                            "content": {
+                                "__init__.py": {
+                                    "name": "app/api/routes/__init__.py",
+                                    "content": ""
+                                },
+                                "auth.py": {
+                                    "name": "app/api/routes/auth.py",
+                                    "content": ""
+                                },
+                                "items.py": {
+                                    "name": "app/api/routes/items.py",
+                                    "content": ""
+                                }
+                            }
+                        },
+                        "dependencies": {
+                            "name": "app/api/dependencies",
+                            "content": {
+                                "__init__.py": {
+                                    "name": "app/api/routes/__init__.py",
+                                    "content": ""
+                                },
+                                "auth.py": {
+                                    "name": "app/api/routes/auth.py",
+                                    "content": ""
+                                },
+                            }
+                        }
+                    }
+                },
+                "models": {
+                    "name": "app/models",
+                    "content": {
+                        "__init__.py": {
+                            "name": "app/models/__init__.py",
                             "content": ""
                         },
                         "item.py": {
-                            "name": "app/schemas/item.py",
+                            "name": "app/models/item.py",
                             "content": "from pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str\n"
                         }
                     }
@@ -50,8 +89,12 @@ export default function ExplorerComponent({ }: {}) {
                     "name": "app/main.py",
                     "content": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef root():\n    return {\"\Hello\":\"World\"}"
                 }
-            }
+            },
         },
+        ".env": {
+            "name": ".env",
+            "content": ""
+        }
         // "requirements.txt": {
         //     "name": "requirements.txt",
         //     "content": ""
@@ -128,6 +171,11 @@ export default function ExplorerComponent({ }: {}) {
     projectTree = {...projectTree, "README.md": {
         "name": "README.md",
         "content": filesManager.createReadmeFile(projectType, projectName, projectDescription, pythonVersion, dockerizeApp)
+    }}
+
+    projectTree = {...projectTree, ".env": {
+        "name": ".env",
+        "content": filesManager.createDotEnvFile(projectName, includeDatabase)
     }}
 
     return (

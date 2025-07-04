@@ -28,12 +28,15 @@ export class FilesManager {
         return content
     }
 
-    createSettingsFile(projectName: string, includeDB: boolean){
+    createSettingsFile(projectName: string, includeDB: boolean, includeObservability: boolean){
         let content = "";
         content+="ENVIRONMENT=local"
         content+=`PROJECT_NAME=${projectName}`
         if (includeDB){
             content+='# Postgres\nPOSTGRES_SERVER=localhost\nPOSTGRES_PORT=5432\nPOSTGRES_DB=mydb\nPOSTGRES_USER=postgres\nPOSTGRES_PASSWORD=changethis'
+        }
+        if (includeObservability){
+            content+='# Logfire\LOGFIRE_TOKEN=changethis'
         }
         return content
     }

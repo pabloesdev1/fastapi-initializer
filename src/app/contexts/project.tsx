@@ -16,6 +16,7 @@ interface FastAPIProjectContextProps {
     fastapiVersion: string;
     includeOAuth2: boolean,
     includeDatabase: boolean,
+    includeObservability: boolean,
     dockerizeApp: boolean,
     includeCICD: boolean,
     dependencies: Dependencie[];
@@ -27,6 +28,7 @@ interface FastAPIProjectContextProps {
     setFastapiVersion: (fastapiLastVersion: string) => void;
     setIncludeOAuth2: (oauth2: boolean) => void;
     setIncludeDatabase: (oauth2: boolean) => void;
+    setIncludeObservability: (observability: boolean) => void;
     setDockerizeApp: (oauth2: boolean) => void;
     setIncludeCICD: (oauth2: boolean) => void;
     setProjectType: (projectType: string) => void;
@@ -45,6 +47,7 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
     const [fastapiVersion, setFastapiVersion] = useState<string>("");
     const [includeOAuth2, setIncludeOAuth2] = useState<boolean>(false);
     const [includeDatabase, setIncludeDatabase] = useState<boolean>(false);
+    const [includeObservability, setIncludeObservability] = useState<boolean>(false);
     const [dockerizeApp, setDockerizeApp] = useState<boolean>(false);
     const [includeCICD, setIncludeCICD] = useState<boolean>(false);
     const [dependencies, setDependencies] = useState<Dependencie[]>([
@@ -89,6 +92,7 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
                 fastapiVersion,
                 includeOAuth2,
                 includeDatabase,
+                includeObservability,
                 dockerizeApp,
                 includeCICD,
                 dependencies,
@@ -101,6 +105,7 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
                 setFastapiVersion,
                 setIncludeOAuth2,
                 setIncludeDatabase,
+                setIncludeObservability,
                 setDockerizeApp,
                 setIncludeCICD,
                 setDependencies,

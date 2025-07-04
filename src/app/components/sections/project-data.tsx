@@ -13,6 +13,7 @@ export default function ProjectDataSection() {
         // fastapiVersion,
         includeOAuth2,
         includeDatabase,
+        includeObservability,
         dockerizeApp,
         includeCICD,
         dependencies,
@@ -23,6 +24,7 @@ export default function ProjectDataSection() {
         setFastapiVersion,
         setIncludeOAuth2,
         setIncludeDatabase,
+        setIncludeObservability,
         setDockerizeApp,
         setIncludeCICD,
         setDependencies,
@@ -62,6 +64,11 @@ export default function ProjectDataSection() {
                         <input className="form-check-input" type="radio" name="projectType" id="pip" value="pip" defaultChecked={projectType == "pip" && true}
                             onChange={e => { setProjectType(e.target.value) }} />
                         <label className="form-check-label" htmlFor="pip"> PIP </label>
+                    </div>
+                    <div className="form-check form-check-inline">
+                        <input className="form-check-input" type="radio" name="projectType" id="uv" value="uv" defaultChecked={projectType == "uv" && true}
+                            onChange={e => { setProjectType(e.target.value) }} />
+                        <label className="form-check-label" htmlFor="uv"> Uv </label>
                     </div>
                     <div className="form-check form-check-inline">
                         <input className="form-check-input" type="radio" name="projectType" id="poetry" value="poetry" defaultChecked={projectType == "poetry" && true}
@@ -152,7 +159,6 @@ export default function ProjectDataSection() {
                             <label className="form-check-label" htmlFor="database">Include DB</label>
                         </div>
                     </div>
-
                 </div>
             </div>
 
@@ -165,6 +171,13 @@ export default function ProjectDataSection() {
                             <input className="form-check-input" type="checkbox" id="dockerizeApp" checked={dockerizeApp}
                                 onChange={e => { setDockerizeApp(!dockerizeApp) }} />
                             <label className="form-check-label" htmlFor="dockerizeApp">Dockerize app</label>
+                        </div>
+                    </div>
+                    <div className="form-check form-switch row mt-2">
+                        <div className="col-sm-12">
+                            <input className="form-check-input" type="checkbox" id="database" checked={includeObservability}
+                                onChange={e => { setIncludeObservability(!includeObservability) }} />
+                            <label className="form-check-label" htmlFor="database">Observability (Logfire)</label>
                         </div>
                     </div>
                     <div className="form-check form-switch row mt-2">

@@ -274,7 +274,7 @@ SessionDep = Annotated[Session, Depends(get_db)]
         }
         if (includeDatabase){
             content += `@app.get('/items/')\n`;
-            content += `def get_items(db: Session = SessionDep${includeOAuth2?'user=Depends(get_current_user)':''}): list[Item]\n`;
+            content += `def get_items(db: Session = SessionDep${includeOAuth2?'user=Depends(get_current_user)':''}) -> list[Item]:\n`;
             content += `    items = db.query(Item).all()\n`;
             content += `    return [item.model_dump() for item in items]\n`;
             content += `\n`;
@@ -288,7 +288,7 @@ SessionDep = Annotated[Session, Depends(get_db)]
             content += ``;
         } else{
             content += `@app.get('/items/')\n`;
-            content += `def get_items(${includeOAuth2?'user=Depends(get_current_user)':''}): list[Item]\n`;
+            content += `def get_items(${includeOAuth2?'user=Depends(get_current_user)':''}) -> list[Item]:\n`;
             content += `    return Item(name='item 1', price=10, stock=20, available=True)\n`;
             content += `\n`;
             content += `@app.post('/items/')\n`;

@@ -19,7 +19,7 @@ export default function SwaggerUIComponent({ }: {}) {
     let pluralModuleName = pluralize(moduleName);
     let capitalizePluralModuleName = pluralModuleName.charAt(0).toUpperCase() + pluralModuleName.slice(1);
     console.log(capitalizePluralModuleName);
-    let baseRoute = `/api/v1/${pluralModuleName.toLowerCase()}/`;
+    let baseRoute = `/${pluralModuleName.toLowerCase()}/`;
     let getFunctionName = `get_${pluralModuleName.toLowerCase()}`;
     let getOperationId = getFunctionName + "_" + baseRoute.replaceAll("/", "_").slice(1) + "_" + "get"; // func name + path + __method
     let postFunctionName = `add_${pluralModuleName.toLowerCase()}`;
@@ -31,6 +31,7 @@ export default function SwaggerUIComponent({ }: {}) {
         moduleName: {
             baseRoute: {
                 "get": {
+                    "security": [{ "BearerAuth": [] }],
                     "tags": [capitalizePluralModuleName],
                     "summary": `Get ${capitalizePluralModuleName}`, // function name
                     "operationId": getOperationId,
@@ -52,6 +53,7 @@ export default function SwaggerUIComponent({ }: {}) {
                     }
                 },
                 "post": {
+                    "security": [{ "BearerAuth": [] }],
                     "tags": [capitalizePluralModuleName],
                     "summary": `Add ${capitalizePluralModuleName}`, // function name
                     "operationId": postOperationId,
@@ -153,6 +155,13 @@ export default function SwaggerUIComponent({ }: {}) {
 
         "components": {
             "schemas": {
+                "securitySchemes": {
+                    "BearerAuth": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "bearerFormat": "JWT"
+                    }
+                },
                 "HTTPValidationError": { // Only if exists pydantic models in body
                     "properties": {
                         "detail": {

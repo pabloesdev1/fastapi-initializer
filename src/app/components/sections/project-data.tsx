@@ -182,7 +182,7 @@ export default function ProjectDataSection() {
                     </div>
                     <div className="form-check form-switch row mt-2">
                         <div className="col-sm-12">
-                            <input className="form-check-input" type="checkbox" id="cicd" disabled checked={includeCICD}
+                            <input className="form-check-input" type="checkbox" id="cicd" checked={includeCICD}
                                 onChange={e => { setIncludeCICD(!includeCICD) }} />
                             <label className="form-check-label" htmlFor="cicd">CICD Workflow (Github)</label>
                         </div>

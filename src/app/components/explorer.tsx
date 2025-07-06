@@ -18,12 +18,25 @@ import { useFastAPIProjectContext } from "../contexts/project";
 
 export default function ExplorerComponent({ }: {}) {
 
-    const { projectName, projectDescription, projectType, pythonVersion, fastapiVersion, dockerizeApp, includeDatabase, dependencies, features } = useFastAPIProjectContext();
+    const {
+        projectName,
+        projectDescription,
+        projectType,
+        pythonVersion,
+        fastapiVersion,
+        dockerizeApp,
+        includeDatabase,
+        includeObservability,
+        dependencies,
+        features,
+        includeOAuth2,
+    } = useFastAPIProjectContext();
     const [currentFile, setCurrentFile] = useState("app/main.py");
     const [fileContent, setFileContent] = useState<string | null>("");
     const [fileType, setFileType] = useState<string>("");
     const [projectComponents, setProjectComponent] = useState();
 
+    const filesManager = new FilesManager();
 
     let projectTree: any = {
         "app": {
@@ -50,22 +63,26 @@ export default function ExplorerComponent({ }: {}) {
                                 "items.py": {
                                     "name": "app/api/routes/items.py",
                                     "content": ""
+                                },
+                                "dependencies": {
+                                    "name": "app/api/routes/dependencies",
+                                    "content": {
+                                        "__init__.py": {
+                                            "name": "app/api/routes/dependencies/__init__.py",
+                                            "content": ""
+                                        },
+                                        "auth.py": {
+                                            "name": "app/api/routes/dependencies/auth.py",
+                                            "content": ""
+                                        },
+                                        "db_session.py": {
+                                            "name": "app/api/routes/dependencies/db_session.py",
+                                            "content": ""
+                                        },
+                                    }
                                 }
-                            }
+                            },
                         },
-                        "dependencies": {
-                            "name": "app/api/dependencies",
-                            "content": {
-                                "__init__.py": {
-                                    "name": "app/api/routes/__init__.py",
-                                    "content": ""
-                                },
-                                "auth.py": {
-                                    "name": "app/api/routes/auth.py",
-                                    "content": ""
-                                },
-                            }
-                        }
                     }
                 },
                 "models": {
@@ -77,17 +94,31 @@ export default function ExplorerComponent({ }: {}) {
                         },
                         "item.py": {
                             "name": "app/models/item.py",
-                            "content": "from pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    name: str\n    description: str\n"
+                            "content": filesManager.createModelFile(includeDatabase)
                         }
                     }
                 },
-                "config.py": {
-                    "name": "app/config.py",
-                    "content": "# Your config here"
+                "config": {
+                    "name": "app/config",
+                    "content": {
+                        "__init__.py": {
+                            "name": "app/models/__init__.py",
+                            "content": ""
+                        },
+                        "db.py": {
+                            "name": "app/config/db.py",
+                            "content": filesManager.createDBConfig(includeDatabase)
+                        },
+                        "settings.py": {
+                            "name": "app/config/settings.py",
+                            "content": filesManager.createSettings(includeDatabase)
+                        }
+                    }
                 },
                 "main.py": {
                     "name": "app/main.py",
-                    "content": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef root():\n    return {\"\Hello\":\"World\"}"
+                    "content": "from fastapi import FastAPI\n\napp = FastAPI(\n    title='My First App',\n    description='FastAPI app built usign FastAPI Initializr'\n)\n\n@app.get(\"/\")\ndef root():\n    return {\"\Hello\":\"World\"}"
+                    // "content": filesManager.createMainFile(includeObservability, projectName, projectDescription)
                 }
             },
         },
@@ -148,7 +179,6 @@ export default function ExplorerComponent({ }: {}) {
         return null;
     };
 
-    const filesManager = new FilesManager();
 
     useEffect(() => {
         const content = findFileContent(projectTree, currentFile);
@@ -156,27 +186,133 @@ export default function ExplorerComponent({ }: {}) {
         setFileType(filesManager.getFileType(currentFile));
     }, [currentFile]);
 
-    if (projectType === "pip"){
-        projectTree = {...projectTree, "requirements.txt": {
-            "name": "requirements.txt",
-            "content": filesManager.createRequirementsFile(fastapiVersion, dependencies)
-        }}
+    if (projectType === "pip") {
+        projectTree = {
+            ...projectTree, "requirements.txt": {
+                "name": "requirements.txt",
+                "content": filesManager.createRequirementsFile(fastapiVersion, dependencies)
+            }
+        }
     }
-    else if(projectType=="poetry"){
-        projectTree = {...projectTree, "pyproject.toml": {
-            "name": "pyproject.toml",
-            "content": filesManager.createPyProjectFile(projectName, projectDescription, pythonVersion, fastapiVersion, dependencies)
-        }}
+    else if (projectType == "poetry") {
+        projectTree = {
+            ...projectTree, "pyproject.toml": {
+                "name": "pyproject.toml",
+                "content": filesManager.createPyProjectFile(projectName, projectDescription, pythonVersion, fastapiVersion, dependencies)
+            }
+        }
     }
-    projectTree = {...projectTree, "README.md": {
-        "name": "README.md",
-        "content": filesManager.createReadmeFile(projectType, projectName, projectDescription, pythonVersion, dockerizeApp)
-    }}
 
-    projectTree = {...projectTree, ".env": {
-        "name": ".env",
-        "content": filesManager.createDotEnvFile(projectName, includeDatabase)
-    }}
+    projectTree = {
+        ...projectTree, "README.md": {
+            "name": "README.md",
+            "content": filesManager.createReadmeFile(projectType, projectName, projectDescription, pythonVersion, dockerizeApp)
+        }
+    }
+
+    projectTree = {
+        ...projectTree, ".env": {
+            "name": ".env",
+            "content": filesManager.createDotEnvFile(projectName, includeDatabase)
+        }
+    }
+
+    projectTree = {
+        ...projectTree,
+        "app": {
+            ...projectTree.app,
+            "content": {
+                ...projectTree.app.content,
+                "main.py": {
+                    "name": "app/main.py",
+                    "content": filesManager.createMainFile(includeObservability, projectName, projectDescription, includeDatabase, includeOAuth2)
+                },
+                
+            }
+        }
+    };
+
+
+    projectTree = {
+        ...projectTree,
+        "app": {
+            ...projectTree.app,
+            "content": {
+                ...projectTree.app.content,
+                "models": {
+                    "name": "app/models",
+                    "content": {
+                        "__init__.py": {
+                            "name": "app/models/__init__.py",
+                            "content": ""
+                        },
+                        "item.py": {
+                            "name": "app/models/item.py",
+                            "content": filesManager.createModelFile(includeDatabase)
+                        },
+                    }
+                },
+                "api": {
+                    ...projectTree.app.content.api,
+                    "content": {
+                        ...projectTree.app.content.api.content,
+                        "routes": {
+                            ...projectTree.app.content.api.content.routes,
+                            "content": {
+                                ...projectTree.app.content.api.content.routes.content,
+                                "dependencies": {
+                                    ...projectTree.app.content.api.content.routes.content.dependencies,
+                                    "content": {
+                                        ...projectTree.app.content.api.content.routes.content.dependencies.content,
+                                        "db_session.py": {
+                                            "name": "app/api/routes/dependencies/db_session.py",
+                                            "content": filesManager.createSessionDependency(includeDatabase)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+
+
+    projectTree = {
+        ...projectTree,
+        "app": {
+            ...projectTree.app,
+            "content": {
+                ...projectTree.app.content,
+                "api": {
+                    ...projectTree.app.content.api,
+                    "content": {
+                        ...projectTree.app.content.api.content,
+                        "routes": {
+                            ...projectTree.app.content.api.content.routes,
+                            "content": {
+                                ...projectTree.app.content.api.content.routes.content,
+                                "dependencies": {
+                                    ...projectTree.app.content.api.content.routes.content.dependencies,
+                                    "content": {
+                                        ...projectTree.app.content.api.content.routes.content.dependencies.content,
+                                        "auth.py": {
+                                            "name": "app/api/routes/dependencies/auth.py",
+                                            "content": filesManager.createAuthDependency()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+
+    }
+
 
     return (
         <>
@@ -187,21 +323,21 @@ export default function ExplorerComponent({ }: {}) {
                     </TreeView>
                 </div>
                 <div className="col-lg-9 col-md-9 col-sm-9">
-                    <div className="row p-2" style={{backgroundColor: "#212121", fontSize: 10}}>
-                        <div className="col-sm-10">{fileType?fileType:""}</div>
+                    <div className="row p-2" style={{ backgroundColor: "#212121", fontSize: 10 }}>
+                        <div className="col-sm-10">{fileType ? fileType : ""}</div>
                         <div className="col-sm-2">
-                            <CopyToClipboard text={fileContent?fileContent:""}>
-                                <button style={{backgroundColor:"transparent", "border": "none", "color":"white", }} type="button">Copy</button>
+                            <CopyToClipboard text={fileContent ? fileContent : ""}>
+                                <button style={{ backgroundColor: "transparent", "border": "none", "color": "white", }} type="button">Copy</button>
                             </CopyToClipboard>
                         </div>
                     </div>
 
-                    <SyntaxHighlighter language={fileType?fileType:""} showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop:15, borderRadius: '5px', padding: '0px' }}>
-                        {fileContent?fileContent:""}
+                    <SyntaxHighlighter language={fileType ? fileType : ""} showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop: 15, borderRadius: '5px', padding: '0px' }}>
+                        {fileContent ? fileContent : ""}
                     </SyntaxHighlighter>
 
                     {/* <ReactMarkdown>{fileContent}</ReactMarkdown> */}
-                        
+
                 </div>
             </div>
         </>

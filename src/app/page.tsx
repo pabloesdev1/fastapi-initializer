@@ -31,7 +31,7 @@ export default function Home() {
           <HeaderSection />
         </div>
 
-        <div className="row mt-5">
+        <div className="row" style={{marginTop: 30}}>
           {/* Left Section */}
           <div className="col-sm-12 col-md-5 col-lg-5"  style={{paddingRight:40}}>
             <ProjectDataSection />

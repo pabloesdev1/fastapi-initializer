@@ -15,7 +15,7 @@ export default function DependenciesSection() {
     return (
         <>
             {/* Dependencies section */}
-            <div className="row mb-5">
+            <div className="row" style={{marginBottom: 30}}>
                 <label className="mb-3">Dependencies</label>
                 <div className="col-sm-12">
                     <span className="d-inline-block" tabIndex={1} data-toggle="tooltip" title="Soon">

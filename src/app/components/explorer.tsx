@@ -321,12 +321,12 @@ export default function ExplorerComponent({ }: {}) {
     return (
         <>
             <div className="row container">
-                <div className="col-lg-3 col-md-3 col-sm-3 mt-3" style={{height:450, overflow:"auto"}}>
+                <div className="col-lg-3 col-md-3 col-sm-3 mt-3" style={{height:500, overflow:"auto"}}>
                     <TreeView aria-label="Files">
                         {renderTree(projectTree)}
                     </TreeView>
                 </div>
-                <div className="col-lg-9 col-md-9 col-sm-9" style={{height:450, overflow:"auto"}}>
+                <div className="col-lg-9 col-md-9 col-sm-9" style={{height:500, overflow:"auto"}}>
                     <div className="row p-2" style={{ backgroundColor: "#212121", fontSize: 10 }}>
                         <div className="col-sm-10">{fileType ? fileType : ""}</div>
                         <div className="col-sm-2">

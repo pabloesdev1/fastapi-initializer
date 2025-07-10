@@ -94,7 +94,7 @@ export default function ExplorerComponent({ }: {}) {
                     "content": {
                         "__init__.py": {
                             "name": "app/models/__init__.py",
-                            "content": ""
+                            "content": includeDatabase ? "from .item import Item\n": ""
                         },
                         "item.py": {
                             "name": "app/models/item.py",
@@ -249,7 +249,7 @@ export default function ExplorerComponent({ }: {}) {
                     "content": {
                         "__init__.py": {
                             "name": "app/models/__init__.py",
-                            "content": ""
+                            "content": includeDatabase ? "from .item import Item\n": ""
                         },
                         "item.py": {
                             "name": "app/models/item.py",
@@ -322,12 +322,12 @@ export default function ExplorerComponent({ }: {}) {
     return (
         <>
             <div className="row container">
-                <div className="col-lg-3 col-md-3 col-sm-3 mt-3">
+                <div className="col-lg-3 col-md-3 col-sm-3 mt-3" style={{height:400, overflow:"auto"}}>
                     <TreeView aria-label="Files">
                         {renderTree(projectTree)}
                     </TreeView>
                 </div>
-                <div className="col-lg-9 col-md-9 col-sm-9">
+                <div className="col-lg-9 col-md-9 col-sm-9" style={{height:400, overflow:"auto"}}>
                     <div className="row p-2" style={{ backgroundColor: "#212121", fontSize: 10 }}>
                         <div className="col-sm-10">{fileType ? fileType : ""}</div>
                         <div className="col-sm-2">

@@ -229,11 +229,14 @@ export default function SwaggerUIComponent({ }: {}) {
     specification.components.schemas[schemaCreateName] = genericModule.schemas.schemaCreateName;
 
     return (
-        <>
+        <> 
+            <div style={{height:400, overflow:"auto"}}>
+
             <SwaggerUI
                 // url="https://petstore.swagger.io/v2/swagger.json"
                 spec={specification}
-            />
+                />
+                </div>
         </>
     )
 

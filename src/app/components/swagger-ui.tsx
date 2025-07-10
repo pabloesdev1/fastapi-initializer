@@ -8,13 +8,11 @@ import { pluralize } from "../utils/pluralize";
 
 export default function SwaggerUIComponent({ }: {}) {
 
-    const { projectName, projectDescription, pythonVersion, dependencies, features } = useFastAPIProjectContext();
+    const { projectName, projectDescription, pythonVersion, dependencies, features, includeOAuth2 } = useFastAPIProjectContext();
     let words = projectName.split('-');
     let projectTitle = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
     let featuresDoc: Array<any> = [];
 
-    // for (const feature in features) {
-    // console.log(feature);
     const moduleName = "Item";
     let pluralModuleName = pluralize(moduleName);
     let capitalizePluralModuleName = pluralModuleName.charAt(0).toUpperCase() + pluralModuleName.slice(1);
@@ -31,7 +29,11 @@ export default function SwaggerUIComponent({ }: {}) {
         moduleName: {
             baseRoute: {
                 "get": {
-                    "security": [{ "BearerAuth": [] }],
+                    "security": includeOAuth2 ? [
+                         { 
+                            "BearerAuth": []
+                        }
+                    ] : null,
                     "tags": [capitalizePluralModuleName],
                     "summary": `Get ${capitalizePluralModuleName}`, // function name
                     "operationId": getOperationId,
@@ -53,7 +55,11 @@ export default function SwaggerUIComponent({ }: {}) {
                     }
                 },
                 "post": {
-                    "security": [{ "BearerAuth": [] }],
+                    "security": includeOAuth2 ? [
+                         { 
+                            "BearerAuth": []
+                        }
+                    ] : null,
                     "tags": [capitalizePluralModuleName],
                     "summary": `Add ${capitalizePluralModuleName}`, // function name
                     "operationId": postOperationId,
@@ -135,22 +141,22 @@ export default function SwaggerUIComponent({ }: {}) {
             "version": "0.1.0"
         },
         "paths": {
-            "/": {
-                "get": {
-                    "summary": "Root",
-                    "operationId": "root__get",
-                    "responses": {
-                        "200": {
-                            "description": "Successful Response",
-                            "content": {
-                                "application/json": {
-                                    "schema": {}
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            // "/": {
+            //     "get": {
+            //         "summary": "Root",
+            //         "operationId": "root__get",
+            //         "responses": {
+            //             "200": {
+            //                 "description": "Successful Response",
+            //                 "content": {
+            //                     "application/json": {
+            //                         "schema": {}
+            //                     }
+            //                 }
+            //             }
+            //         }
+            //     }
+            // }
         },
 
         "components": {

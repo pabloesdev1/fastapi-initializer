@@ -18,6 +18,17 @@ input[type="radio"]:checked::before {
 }
 
 
+.treeItems {
+  margin-top: -9px;
+  margin-bottom: -9px;
+}
+
+.treeDirectories {
+  margin-top: -9px;
+  margin-top: -9px;
+}
+
+
 
 
 /* .values{

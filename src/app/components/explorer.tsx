@@ -13,6 +13,7 @@ import ReactMarkdown from "react-markdown";
 import { pluralize } from "../utils/pluralize";
 import { FilesManager } from "../utils/files-manager";
 import { useFastAPIProjectContext } from "../contexts/project";
+import {} from '@primer/react'
 
 
 
@@ -147,10 +148,11 @@ export default function ExplorerComponent({ }: {}) {
         return Object.entries(node).map(([key, value]) => {
             if (typeof value.content === 'object') {
                 return (
-                    <TreeView.Item id={value.name} key={value.name} defaultExpanded onSelect={() => { setCurrentFile(value.name) }}>
-                        <TreeView.LeadingVisual>
-                            <TreeView.DirectoryIcon />
-                        </TreeView.LeadingVisual>
+                    <TreeView.Item id={value.name} key={value.name} defaultExpanded onSelect={() => { setCurrentFile(value.name) }} className="treeDirectories">
+                        {/* Se elimina el icono de directorio */}
+                        {/* <TreeView.LeadingVisual> */}
+                            {/* <TreeView.DirectoryIcon /> */}
+                        {/* </TreeView.LeadingVisual> */}
                         <span style={{ fontSize: 12 }}>{key}</span>
                         <TreeView.SubTree>
                             {renderTree(value.content)}
@@ -159,11 +161,8 @@ export default function ExplorerComponent({ }: {}) {
                 );
             }
             return (
-                <TreeView.Item id={value.name} key={value.name} onSelect={() => { setCurrentFile(value.name) }}>
-                    {/* <TreeView.LeadingVisual>
-                  <TreeView.FileIcon />
-                </TreeView.LeadingVisual> */}
-                    <span style={{ fontSize: 12 }}>{key}</span>
+                <TreeView.Item id={value.name} key={value.name} onSelect={() => { setCurrentFile(value.name) }} className="treeItems">
+                    <span style={{ fontSize: 12}}>{key}</span>
                 </TreeView.Item>
             );
         });
@@ -322,12 +321,12 @@ export default function ExplorerComponent({ }: {}) {
     return (
         <>
             <div className="row container">
-                <div className="col-lg-3 col-md-3 col-sm-3 mt-3" style={{height:400, overflow:"auto"}}>
+                <div className="col-lg-3 col-md-3 col-sm-3 mt-3" style={{height:450, overflow:"auto"}}>
                     <TreeView aria-label="Files">
                         {renderTree(projectTree)}
                     </TreeView>
                 </div>
-                <div className="col-lg-9 col-md-9 col-sm-9" style={{height:400, overflow:"auto"}}>
+                <div className="col-lg-9 col-md-9 col-sm-9" style={{height:450, overflow:"auto"}}>
                     <div className="row p-2" style={{ backgroundColor: "#212121", fontSize: 10 }}>
                         <div className="col-sm-10">{fileType ? fileType : ""}</div>
                         <div className="col-sm-2">

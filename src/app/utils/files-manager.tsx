@@ -200,6 +200,7 @@ engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
         content += `        env_ignore_empty=True,\n`;
         content += `        extra="ignore",\n`;
         content += `    )\n`;
+        content += `    API_V1_STR: str = '/api/v1'\n`;
 
         if (includeDatabase) {
             content += `
@@ -254,7 +255,9 @@ SessionDep = Annotated[Session, Depends(get_db)]
         if (includeObservability){
             content += `import logfire\n`;
         }
-        content += "from dotenv import load_dotenv\nload_dotenv()\n";
+        // content += "from dotenv import load_dotenv\nload_dotenv()\n";
+        content += "from fastapi import FastAPI\n";
+        content += "from app.config.settings import settings\n";
         if (includeOAuth2){
             token = "";
         }
@@ -276,7 +279,7 @@ SessionDep = Annotated[Session, Depends(get_db)]
         //     content += `from app.api.router.dependencies.auth import get_current_user\n\n`;
         // }
         content += `app = FastAPI(\n    title='${projectName}',\n    description='${projectDescription}'\n)\n\n`;
-        content += `app.include_router(router=api_router)\n\n`;
+        content += `app.include_router(router=api_router, prefix=settings.API_V1_STR)\n\n`;
 
         if (includeObservability){
             content += `logfire.configure()\n`;
@@ -327,7 +330,8 @@ SessionDep = Annotated[Session, Depends(get_db)]
         if (includeOAuth2){
             content += `from app.api.routes.dependencies.auth import get_current_user\n`;
         }
-        content += `\nitems_router = APIRouter(\n    prefix='/items',\n    tags=['Items']\n)\n\n`;
+        // content += `\nitems_router = APIRouter(\n    prefix='/items',\n    tags=['Items']\n)\n\n`;
+        content += `\n\nitems_router = APIRouter(prefix='/items', tags=['Items'])\n\n\n`;
         if (includeDatabase){
             content += `@items_router.get('/')\n`;
             content += `def get_items(`
@@ -355,7 +359,7 @@ SessionDep = Annotated[Session, Depends(get_db)]
             content += `    return Item(name='item 1', price=10, stock=20, available=True)\n`;
             content += `\n`;
             content += `@items_router.post('/')\n`;
-            content += `def add_item(item: ItemCreateIn${includeOAuth2?', user=Depends(get_current_user)':''}): ItemCreateOut\n`;
+            content += `def add_item(item: ItemCreateIn${includeOAuth2?', user=Depends(get_current_user)':''}) -> ItemCreateOut:\n`;
             content += `    return ItemCreateOut(id=1)\n`;
             content += ``;
         }

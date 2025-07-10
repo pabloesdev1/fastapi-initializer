@@ -17,7 +17,7 @@ export default function SwaggerUIComponent({ }: {}) {
     let pluralModuleName = pluralize(moduleName);
     let capitalizePluralModuleName = pluralModuleName.charAt(0).toUpperCase() + pluralModuleName.slice(1);
     console.log(capitalizePluralModuleName);
-    let baseRoute = `/${pluralModuleName.toLowerCase()}/`;
+    let baseRoute = '/api/v1' + `/${pluralModuleName.toLowerCase()}/`;
     let getFunctionName = `get_${pluralModuleName.toLowerCase()}`;
     let getOperationId = getFunctionName + "_" + baseRoute.replaceAll("/", "_").slice(1) + "_" + "get"; // func name + path + __method
     let postFunctionName = `add_${pluralModuleName.toLowerCase()}`;

@@ -158,16 +158,22 @@ export default function SwaggerUIComponent({ }: {}) {
             //     }
             // }
         },
+        "security": includeOAuth2 ? [
+                         { 
+                            "BearerAuth": []
+                        }
+                    ] : null,
 
         "components": {
-            "schemas": {
-                "securitySchemes": {
+            "securitySchemes": includeOAuth2 ? {
                     "BearerAuth": {
                     "type": "http",
                     "scheme": "bearer",
                     "bearerFormat": "JWT"
                     }
-                },
+                } : null,
+            "schemas": {
+                
                 "HTTPValidationError": { // Only if exists pydantic models in body
                     "properties": {
                         "detail": {

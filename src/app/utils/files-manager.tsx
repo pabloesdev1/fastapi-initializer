@@ -250,36 +250,99 @@ SessionDep = Annotated[Session, Depends(get_db)]
 
     createMainFile(includeObservability: boolean, projectName: string, projectDescription: string, includeDatabase: boolean, includeOAuth2: boolean){
         let token = "";
+        let content: string = "";
+        if (includeObservability){
+            content += `import logfire\n`;
+        }
+        content += "from dotenv import load_dotenv\nload_dotenv()\n";
         if (includeOAuth2){
             token = "";
         }
-        let content = ``;
-        if (includeObservability){
-            content += `import logfire\n\n`;
-        }
+        content += "from app.api.routes.router import api_router\n\n";
+        // let content = ``;
         if (includeDatabase){
-            content += `from app.models.item import Item, ItemCreateIn, ItemCreateOut\n\n`;
-            content += `from app.api.router.dependencies.db_session import SessionDep\n`;
-            content += `from app.config.db import engine\n\n`
-        }else{
-            content += `from app.models.item import Item, ItemCreateIn, ItemCreateOut\n\n`;
+            content += `from sqlmodel import SQLModel\nfrom app.config.db import engine\nfrom app import models\n\nSQLModel.metadata.create_all(engine)\n\n`;
         }
-        if (includeOAuth2){
-            content += `from app.api.router.dependencies.auth import get_current_user\n\n`;
-        }
+
+
+        // if (includeDatabase){  # para router
+        //     content += `from app.models.item import Item, ItemCreateIn, ItemCreateOut\n\n`;
+        //     content += `from app.api.router.dependencies.db_session import SessionDep\n`;
+        //     content += `from app.config.db import engine\n\n`
+        // }else{
+        //     content += `from app.models.item import Item, ItemCreateIn, ItemCreateOut\n\n`;
+        // }
+        // if (includeOAuth2){
+        //     content += `from app.api.router.dependencies.auth import get_current_user\n\n`;
+        // }
         content += `app = FastAPI(\n    title='${projectName}',\n    description='${projectDescription}'\n)\n\n`;
+        content += `app.include_router(router=api_router)\n\n`;
+
         if (includeObservability){
             content += `logfire.configure()\n`;
             content += `logfire.instrument_fastapi(app)\n\n`;
         }
+        // if (includeDatabase){
+        //     content += `@app.get('/items/')\n`;
+        //     content += `def get_items(db: Session = SessionDep${includeOAuth2?'user=Depends(get_current_user)':''}) -> list[Item]:\n`;
+        //     content += `    items = db.query(Item).all()\n`;
+        //     content += `    return [item.model_dump() for item in items]\n`;
+        //     content += `\n`;
+        //     content += `@app.post('/items/')\n`;
+        //     content += `def add_item(item: ItemCreateIn, db: Session = SessionDep${includeOAuth2?', user=Depends(get_current_user)':''}): ItemCreateOut\n`;
+        //     content += `    db_item = Item(**item.dict())\n`;
+        //     content += `    db.add(db_item)\n`;
+        //     content += `    db.commit()\n`; 
+        //     content += `    db.refresh(db_item)\n`; 
+        //     content += `    return ItemCreateOut(id=db_item.id)\n`;
+        //     content += ``;
+        // } else{
+        //     content += `@app.get('/items/')\n`;
+        //     content += `def get_items(${includeOAuth2?'user=Depends(get_current_user)':''}) -> list[Item]:\n`;
+        //     content += `    return Item(name='item 1', price=10, stock=20, available=True)\n`;
+        //     content += `\n`;
+        //     content += `@app.post('/items/')\n`;
+        //     content += `def add_item(item: ItemCreateIn${includeOAuth2?', user=Depends(get_current_user)':''}): ItemCreateOut\n`;
+        //     content += `    return ItemCreateOut(id=1)\n`;
+        //     content += ``;
+        // }
+
+        return content
+    }
+
+
+    createItemRouterFile(includeDatabase: boolean, includeOAuth2: boolean){
+        let token = "";
+        if (includeOAuth2){
+            token = "";
+        }
+        let content = `from fastapi import APIRouter\n`;
         if (includeDatabase){
-            content += `@app.get('/items/')\n`;
-            content += `def get_items(db: Session = SessionDep${includeOAuth2?'user=Depends(get_current_user)':''}) -> list[Item]:\n`;
+            content += `from app.models.item import Item, ItemCreateIn, ItemCreateOut\n`;
+            content += `from app.api.routes.dependencies.db_session import SessionDep\n`;
+            // content += `from app.config.db import engine\n\n`
+        }else{
+            content += `from app.models.item import Item, ItemCreateIn, ItemCreateOut\n`;
+        }
+        if (includeOAuth2){
+            content += `from app.api.routes.dependencies.auth import get_current_user\n`;
+        }
+        content += `\nitems_router = APIRouter(\n    prefix='/items',\n    tags=['Items']\n)\n\n`;
+        if (includeDatabase){
+            content += `@items_router.get('/')\n`;
+            content += `def get_items(`
+            content += `\n    db: Session = SessionDep,`
+            content += includeOAuth2?`\n    user = Depends(get_current_user),`:''
+            content += `\n) -> list[Item]:\n`;
             content += `    items = db.query(Item).all()\n`;
             content += `    return [item.model_dump() for item in items]\n`;
             content += `\n`;
-            content += `@app.post('/items/')\n`;
-            content += `def add_item(item: ItemCreateIn, db: Session = SessionDep${includeOAuth2?', user=Depends(get_current_user)':''}): ItemCreateOut\n`;
+            content += `@items_router.post('/')\n`;
+            content += `def add_item(`
+            content += `\n    item: ItemCreateIn,`
+            content += `\n    db: Session = SessionDep,`
+            content += includeOAuth2?`\n    user = Depends(get_current_user),`:''
+            content += `\n) -> ItemCreateOut:\n`;
             content += `    db_item = Item(**item.dict())\n`;
             content += `    db.add(db_item)\n`;
             content += `    db.commit()\n`; 
@@ -287,11 +350,11 @@ SessionDep = Annotated[Session, Depends(get_db)]
             content += `    return ItemCreateOut(id=db_item.id)\n`;
             content += ``;
         } else{
-            content += `@app.get('/items/')\n`;
+            content += `@items_router.get('/')\n`;
             content += `def get_items(${includeOAuth2?'user=Depends(get_current_user)':''}) -> list[Item]:\n`;
             content += `    return Item(name='item 1', price=10, stock=20, available=True)\n`;
             content += `\n`;
-            content += `@app.post('/items/')\n`;
+            content += `@items_router.post('/')\n`;
             content += `def add_item(item: ItemCreateIn${includeOAuth2?', user=Depends(get_current_user)':''}): ItemCreateOut\n`;
             content += `    return ItemCreateOut(id=1)\n`;
             content += ``;

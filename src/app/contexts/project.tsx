@@ -60,6 +60,26 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
             "name": "uvicorn",
             "summary": "The lightning-fast ASGI server",
             "version": "0.30.5"
+        },
+        {
+            "name": "sqlmodel",
+            "summary": "SQLModel, SQL databases in Python, designed for simplicity, compatibility, and robustness.",
+            "version": "0.0.24"
+        },
+        {
+            "name": "psycopg2-binary",
+            "summary": "psycopg2 - Python-PostgreSQL Database Adapter",
+            "version": "2.9.10"
+        },
+        {
+            "name": "logfire",
+            "summary": "The best Python observability tool!",
+            "version": "3.23.0"
+        },
+        {
+            "name": "pydantic-settings",
+            "summary": "Settings management using Pydantic",
+            "version": "2.10.1"
         }
     ]);
     const [features, setFeatures] = useState<Object>(

@@ -31,7 +31,7 @@ export default function ExplorerComponent({ }: {}) {
         features,
         includeOAuth2,
     } = useFastAPIProjectContext();
-    const [currentFile, setCurrentFile] = useState("app/main.py");
+    const [currentFile, setCurrentFile] = useState("app/main.py");  // manejsarlo con estado global para cambiarlo al habilitar o deshabilitar opciones
     const [fileContent, setFileContent] = useState<string | null>("");
     const [fileType, setFileType] = useState<string>("");
     const [projectComponents, setProjectComponent] = useState();
@@ -56,13 +56,17 @@ export default function ExplorerComponent({ }: {}) {
                                     "name": "app/api/routes/__init__.py",
                                     "content": ""
                                 },
-                                "auth.py": {
-                                    "name": "app/api/routes/auth.py",
+                                "auth_router.py": {
+                                    "name": "app/api/routes/auth_router.py",
                                     "content": ""
                                 },
-                                "items.py": {
-                                    "name": "app/api/routes/items.py",
-                                    "content": ""
+                                "items_router.py": {
+                                    "name": "app/api/routes/items_router.py",
+                                    "content": filesManager.createItemRouterFile(includeDatabase, includeOAuth2)
+                                },
+                                "router.py": {
+                                    "name": "app/api/routes/router.py",
+                                    "content": "from fastapi import APIRouter\nfrom .items_router import items_router\n\napi_router = APIRouter()\n\napi_router.include_router(router=items_router)\n"
                                 },
                                 "dependencies": {
                                     "name": "app/api/routes/dependencies",
@@ -181,6 +185,7 @@ export default function ExplorerComponent({ }: {}) {
 
 
     useEffect(() => {
+        // siempre que cambia el current file se renderiza nuevamente
         const content = findFileContent(projectTree, currentFile);
         setFileContent(content);
         setFileType(filesManager.getFileType(currentFile));

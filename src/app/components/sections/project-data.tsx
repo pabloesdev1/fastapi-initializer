@@ -177,14 +177,14 @@ export default function ProjectDataSection() {
                         <div className="col-sm-12">
                             <input className="form-check-input" type="checkbox" id="database" checked={includeObservability}
                                 onChange={e => { setIncludeObservability(!includeObservability) }} />
-                            <label className="form-check-label" htmlFor="database">Observability (Logfire)</label>
+                            <label className="form-check-label" htmlFor="database">Observability (Pydantic Logfire)</label>
                         </div>
                     </div>
                     <div className="form-check form-switch row mt-2">
                         <div className="col-sm-12">
                             <input className="form-check-input" type="checkbox" id="cicd" checked={includeCICD}
                                 onChange={e => { setIncludeCICD(!includeCICD) }} />
-                            <label className="form-check-label" htmlFor="cicd">CICD Workflow (Github)</label>
+                            <label className="form-check-label" htmlFor="cicd">CICD Workflow (Github Actions)</label>
                         </div>
                     </div>
                 </div>

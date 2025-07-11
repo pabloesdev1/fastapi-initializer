@@ -51,6 +51,7 @@ export class FilesManager {
 
     createPyProjectFile(
         projectName: string,
+        projectType: string,
         projectDescription: string,
         pythonVersion: string,
         fastapiVersion: string,
@@ -110,7 +111,7 @@ export class FilesManager {
         content += "```\n"
         content += "Run FastAPI application\n"
         content += "```bash\n"
-        content += "fastapi run src/main.py --port 8000\n"
+        content += "uvicorn app.main:app --port 8000 --reload\n"
         content += "```\n"
         content += `\n\n`
         return content;
@@ -192,7 +193,7 @@ engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
     createSettings(includeDatabase: boolean) {
         let content = ``;
         content += `from pydantic import PostgresDsn\n`;
-        content += `from pydantic_core import MultiHostUrl\n`;
+        content += includeDatabase ? `from pydantic_core import MultiHostUrl\n` : "";
         content += `from pydantic_settings import BaseSettings, SettingsConfigDict\n\n\n`;
         content += `class Settings(BaseSettings):\n`;
         content += `    model_config = SettingsConfigDict(\n`;

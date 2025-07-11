@@ -31,6 +31,7 @@ export default function ExplorerComponent({ }: {}) {
         dependencies,
         features,
         includeOAuth2,
+        includeCICD,
     } = useFastAPIProjectContext();
     const [currentFile, setCurrentFile] = useState("app/main.py");  // manejsarlo con estado global para cambiarlo al habilitar o deshabilitar opciones
     const [fileContent, setFileContent] = useState<string | null>("");
@@ -43,23 +44,37 @@ export default function ExplorerComponent({ }: {}) {
         "app": {
             "name": "app",
             "content": {
+                ".github": {
+                    "name": "app/.github",
+                    "content": includeCICD ? {
+                        "workflows": {
+                            "name": "app/.github/workflows",
+                            "content": {
+                                "cicd.yaml": {
+                                    "name": "app/.github/workflows/cicd.yaml",
+                                    "content": "name: CICD Workflow\non: push\njobs:\n  build:\n  deploy:"
+                                }
+                            }
+                        }
+                    } : ""
+                },
                 "api": {
                     "name": "app/api",
                     "content": {
                         "__init__.py": {
                             "name": "app/api/__init__.py",
-                            "content": ""
+                            "content": "\n"
                         },
                         "routes": {
                             "name": "app/api/routes",
                             "content": {
                                 "__init__.py": {
                                     "name": "app/api/routes/__init__.py",
-                                    "content": ""
+                                    "content": "\n"
                                 },
                                 "auth_router.py": {
                                     "name": "app/api/routes/auth_router.py",
-                                    "content": ""
+                                    "content": includeOAuth2 ? 'from fastapi import APIRouter\n\n\nauth_router = APIRouter(prefix="/auth", tags=["Auth"])' : ""
                                 },
                                 "items_router.py": {
                                     "name": "app/api/routes/items_router.py",
@@ -74,15 +89,15 @@ export default function ExplorerComponent({ }: {}) {
                                     "content": {
                                         "__init__.py": {
                                             "name": "app/api/routes/dependencies/__init__.py",
-                                            "content": ""
+                                            "content": "\n"
                                         },
                                         "auth.py": {
                                             "name": "app/api/routes/dependencies/auth.py",
-                                            "content": ""
+                                            "content": includeOAuth2 ? filesManager.createAuthDependency() : ""
                                         },
                                         "db_session.py": {
                                             "name": "app/api/routes/dependencies/db_session.py",
-                                            "content": ""
+                                            "content": includeDatabase ? filesManager.createSessionDependency(includeDatabase): ""
                                         },
                                     }
                                 }
@@ -95,7 +110,7 @@ export default function ExplorerComponent({ }: {}) {
                     "content": {
                         "__init__.py": {
                             "name": "app/models/__init__.py",
-                            "content": includeDatabase ? "from .item import Item\n": ""
+                            "content": includeDatabase ? "from .item import Item\n": "\n"
                         },
                         "item.py": {
                             "name": "app/models/item.py",
@@ -108,7 +123,7 @@ export default function ExplorerComponent({ }: {}) {
                     "content": {
                         "__init__.py": {
                             "name": "app/models/__init__.py",
-                            "content": ""
+                            "content": "\n"
                         },
                         "db.py": {
                             "name": "app/config/db.py",
@@ -122,20 +137,42 @@ export default function ExplorerComponent({ }: {}) {
                 },
                 "main.py": {
                     "name": "app/main.py",
-                    "content": "from fastapi import FastAPI\n\napp = FastAPI(\n    title='My First App',\n    description='FastAPI app built usign FastAPI Initializr'\n)\n\n@app.get(\"/\")\ndef root():\n    return {\"\Hello\":\"World\"}"
-                    // "content": filesManager.createMainFile(includeObservability, projectName, projectDescription)
-                }
+                    "content": filesManager.createMainFile(includeObservability, projectName, projectDescription, includeDatabase, includeOAuth2)
+                },
+                // "main.py": {
+                //     "name": "app/main.py",
+                //     "content": "from fastapi import FastAPI\n\napp = FastAPI(\n    title='My First App',\n    description='FastAPI app built usign FastAPI Initializr'\n)\n\n@app.get(\"/\")\ndef root():\n    return {\"\Hello\":\"World\"}"
+                //     // "content": filesManager.createMainFile(includeObservability, projectName, projectDescription)
+                // }
             },
         },
         ".env": {
             "name": ".env",
-            "content": ""
-        }
-        // "requirements.txt": {
-        //     "name": "requirements.txt",
-        //     "content": ""
-        // }
+            "content": filesManager.createDotEnvFile(projectName, includeDatabase)
+        },
+        "Dockerfile": {
+            "name": "Dockerfile",
+            "content": dockerizeApp ? "Dockerfile" : ""
+        },
+        "docker-compose.yaml": {
+            "name": "docker-compose.yaml",
+            "content": dockerizeApp ? "Docker Compose" : ""
+        },
+        "README.md": {
+            "name": "README.md",
+            "content": filesManager.createReadmeFile(projectType, projectName, projectDescription, pythonVersion, dockerizeApp)
+        },
+        "requirements.txt": {
+            "name": "requirements.txt",
+            "content": projectType == "pip" ? filesManager.createRequirementsFile(fastapiVersion, dependencies) : ""
+        },
+        "pyproject.toml": {
+            "name": "pyproject.toml",
+            "content": projectType == "poetry" || projectType == "uv" ? filesManager.createPyProjectFile(projectName, projectType, projectDescription, pythonVersion, fastapiVersion, dependencies) : ""
+        },
     }
+
+
     type TreeNode = {
         name: string;
         content: string | TreeNodeMap;
@@ -146,6 +183,7 @@ export default function ExplorerComponent({ }: {}) {
     };
     function renderTree(node: TreeNodeMap) {
         return Object.entries(node).map(([key, value]) => {
+            console.log(key);
             if (typeof value.content === 'object') {
                 return (
                     <TreeView.Item id={value.name} key={value.name} defaultExpanded onSelect={() => { setCurrentFile(value.name) }} className="treeDirectories">
@@ -160,11 +198,11 @@ export default function ExplorerComponent({ }: {}) {
                     </TreeView.Item>
                 );
             }
-            return (
+            return value.content != "" ? (
                 <TreeView.Item id={value.name} key={value.name} onSelect={() => { setCurrentFile(value.name) }} className="treeItems">
                     <span style={{ fontSize: 12}}>{key}</span>
                 </TreeView.Item>
-            );
+            ): "";
         });
     }
 
@@ -190,132 +228,6 @@ export default function ExplorerComponent({ }: {}) {
         setFileType(filesManager.getFileType(currentFile));
     }, [currentFile]);
 
-    if (projectType === "pip") {
-        projectTree = {
-            ...projectTree, "requirements.txt": {
-                "name": "requirements.txt",
-                "content": filesManager.createRequirementsFile(fastapiVersion, dependencies)
-            }
-        }
-    }
-    else if (projectType == "poetry") {
-        projectTree = {
-            ...projectTree, "pyproject.toml": {
-                "name": "pyproject.toml",
-                "content": filesManager.createPyProjectFile(projectName, projectDescription, pythonVersion, fastapiVersion, dependencies)
-            }
-        }
-    }
-
-    projectTree = {
-        ...projectTree, "README.md": {
-            "name": "README.md",
-            "content": filesManager.createReadmeFile(projectType, projectName, projectDescription, pythonVersion, dockerizeApp)
-        }
-    }
-
-    projectTree = {
-        ...projectTree, ".env": {
-            "name": ".env",
-            "content": filesManager.createDotEnvFile(projectName, includeDatabase)
-        }
-    }
-
-    projectTree = {
-        ...projectTree,
-        "app": {
-            ...projectTree.app,
-            "content": {
-                ...projectTree.app.content,
-                "main.py": {
-                    "name": "app/main.py",
-                    "content": filesManager.createMainFile(includeObservability, projectName, projectDescription, includeDatabase, includeOAuth2)
-                },
-                
-            }
-        }
-    };
-
-
-    projectTree = {
-        ...projectTree,
-        "app": {
-            ...projectTree.app,
-            "content": {
-                ...projectTree.app.content,
-                "models": {
-                    "name": "app/models",
-                    "content": {
-                        "__init__.py": {
-                            "name": "app/models/__init__.py",
-                            "content": includeDatabase ? "from .item import Item\n": ""
-                        },
-                        "item.py": {
-                            "name": "app/models/item.py",
-                            "content": filesManager.createModelFile(includeDatabase)
-                        },
-                    }
-                },
-                "api": {
-                    ...projectTree.app.content.api,
-                    "content": {
-                        ...projectTree.app.content.api.content,
-                        "routes": {
-                            ...projectTree.app.content.api.content.routes,
-                            "content": {
-                                ...projectTree.app.content.api.content.routes.content,
-                                "dependencies": {
-                                    ...projectTree.app.content.api.content.routes.content.dependencies,
-                                    "content": {
-                                        ...projectTree.app.content.api.content.routes.content.dependencies.content,
-                                        "db_session.py": {
-                                            "name": "app/api/routes/dependencies/db_session.py",
-                                            "content": filesManager.createSessionDependency(includeDatabase)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    };
-
-
-    projectTree = {
-        ...projectTree,
-        "app": {
-            ...projectTree.app,
-            "content": {
-                ...projectTree.app.content,
-                "api": {
-                    ...projectTree.app.content.api,
-                    "content": {
-                        ...projectTree.app.content.api.content,
-                        "routes": {
-                            ...projectTree.app.content.api.content.routes,
-                            "content": {
-                                ...projectTree.app.content.api.content.routes.content,
-                                "dependencies": {
-                                    ...projectTree.app.content.api.content.routes.content.dependencies,
-                                    "content": {
-                                        ...projectTree.app.content.api.content.routes.content.dependencies.content,
-                                        "auth.py": {
-                                            "name": "app/api/routes/dependencies/auth.py",
-                                            "content": filesManager.createAuthDependency()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-
-    }
 
 
     return (
@@ -336,7 +248,7 @@ export default function ExplorerComponent({ }: {}) {
                         </div>
                     </div>
 
-                    <SyntaxHighlighter language={fileType ? fileType : ""} showLineNumbers style={oneDark} customStyle={{ fontSize: '0.75rem', marginTop: 15, borderRadius: '5px', padding: '0px' }}>
+                    <SyntaxHighlighter language={fileType ? fileType : ""} showLineNumbers style={oneDark} customStyle={{ fontSize: '0.8rem', marginTop: 20, borderRadius: '1px', padding: '0px' }}>
                         {fileContent ? fileContent : ""}
                     </SyntaxHighlighter>
 

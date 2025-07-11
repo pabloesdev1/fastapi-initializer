@@ -24,7 +24,9 @@ export default function SwaggerUIComponent({ }: {}) {
     let postOperationId = postFunctionName + "_" + baseRoute.replaceAll("/", "_").slice(1) + "_" + "post"; // func name + path + __method
     let moduleTags = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
     let schemaName = moduleName;
-    let schemaCreateName = moduleName + "Create";
+    let schemaCreateInName = moduleName + "CreateIn";
+    let schemaCreateOutName = moduleName + "CreateOut";
+
     let genericModule = {
         moduleName: {
             baseRoute: {
@@ -67,7 +69,7 @@ export default function SwaggerUIComponent({ }: {}) {
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": `#/components/schemas/${schemaCreateName}`
+                                    "$ref": `#/components/schemas/${schemaCreateInName}`
                                 }
                             }
                         },
@@ -80,7 +82,7 @@ export default function SwaggerUIComponent({ }: {}) {
                                 "application/json": {
                                     "schema": {
                                         "items": {
-                                            "$ref": `#/components/schemas/${schemaCreateName}`
+                                            "$ref": `#/components/schemas/${schemaCreateOutName}`
                                         },
                                     }
                                 }
@@ -111,23 +113,46 @@ export default function SwaggerUIComponent({ }: {}) {
                         "type": "string",
                         "title": "Name",
                     },
-                    "description": {
-                        "type": "string",
-                        "title": "Description",
+                    "price": {
+                        "type": "number",
+                        // "format": "float",
+                        "title": "Price",
+                    },
+                    "stock": {
+                        "type": "integer",
+                        "title": "Stock",
+                    },
+                    "available": {
+                        "type": "boolean",
+                        "title": "Available",
                     }
                 },
                 "type": "object",
                 "required": ["id", "name", "description"],
                 "title": schemaName
             },
-            schemaCreateName: {
+            schemaCreateInName: {
                 "properties": {
                     "name": { "type": "string", "title": "Name" },
-                    "description": { "type": "string", "title": "Description" }
+                    "price": { "type": "number", "title": "Price" },
+                    "stock": { "type": "integer", "title": "Stock" },
+                    "available": { "type": "boolean", "title": "Available" },
                 },
                 "type": "object",
-                "required": ["name", "description"],
-                "title": schemaCreateName
+                "required": ["name", "price", "stock", "available"],
+                "title": schemaCreateInName
+            },
+            schemaCreateOutName: {
+                "properties": {
+                    "id": { "type": "integer", "title": "Id" },
+                    "name": { "type": "string", "title": "Name" },
+                    "price": { "type": "number", "title": "Price" },
+                    "stock": { "type": "integer", "title": "Stock" },
+                    "available": { "type": "boolean", "title": "Available" },
+                },
+                "type": "object",
+                "required": ["name", "price", "stock", "available"],
+                "title": schemaCreateOutName
             }
         }
     }
@@ -226,7 +251,9 @@ export default function SwaggerUIComponent({ }: {}) {
 
     specification.paths[baseRoute] = genericModule.moduleName.baseRoute;
     specification.components.schemas[schemaName] = genericModule.schemas.schemaName;
-    specification.components.schemas[schemaCreateName] = genericModule.schemas.schemaCreateName;
+    specification.components.schemas[schemaCreateInName] = genericModule.schemas.schemaCreateInName;
+    specification.components.schemas[schemaCreateOutName] = genericModule.schemas.schemaCreateOutName;
+
 
     return (
         <> 

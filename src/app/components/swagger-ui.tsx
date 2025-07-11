@@ -257,7 +257,7 @@ export default function SwaggerUIComponent({ }: {}) {
 
     return (
         <> 
-            <div style={{height:500, overflow:"auto"}}>
+            <div style={{height:514, overflow:"auto"}}>
 
             <SwaggerUI
                 // url="https://petstore.swagger.io/v2/swagger.json"

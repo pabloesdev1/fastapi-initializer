@@ -152,7 +152,7 @@ export default function ExplorerComponent({ }: {}) {
         },
         "Dockerfile": {
             "name": "Dockerfile",
-            "content": dockerizeApp ? "Dockerfile" : ""
+            "content": dockerizeApp ? filesManager.createDockerfileFile(pythonVersion, projectType) : ""
         },
         "docker-compose.yaml": {
             "name": "docker-compose.yaml",

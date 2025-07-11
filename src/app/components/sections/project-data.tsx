@@ -66,14 +66,14 @@ export default function ProjectDataSection() {
                         <label className="form-check-label" htmlFor="pip"> PIP </label>
                     </div>
                     <div className="form-check form-check-inline">
-                        <input className="form-check-input" type="radio" name="projectType" id="uv" value="uv" defaultChecked={projectType == "uv" && true}
-                            onChange={e => { setProjectType(e.target.value) }} />
-                        <label className="form-check-label" htmlFor="uv"> Uv </label>
-                    </div>
-                    <div className="form-check form-check-inline">
                         <input className="form-check-input" type="radio" name="projectType" id="poetry" value="poetry" defaultChecked={projectType == "poetry" && true}
                             onChange={e => { setProjectType(e.target.value) }} />
                         <label className="form-check-label" htmlFor="poetry"> Poetry </label>
+                    </div>
+                    <div className="form-check form-check-inline">
+                        <input className="form-check-input" disabled type="radio" name="projectType" id="uv" value="uv" defaultChecked={projectType == "uv" && true}
+                            onChange={e => { setProjectType(e.target.value) }} />
+                        <label className="form-check-label" htmlFor="uv"> Uv </label>
                     </div>
                 </div>
             </div>

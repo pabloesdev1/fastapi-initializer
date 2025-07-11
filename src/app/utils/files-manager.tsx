@@ -367,4 +367,35 @@ SessionDep = Annotated[Session, Depends(get_db)]
 
         return content
     }
+
+
+    createDockerfileFile(pythonVersion: string, projectType: string){
+        let content: string = ''
+        content += `FROM python:${pythonVersion}-alpine\n\n`
+        content += `WORKDIR /app\n\n`
+        // content += `ENV PIP_DISABLE_PIP_VERSION_CHECK=1\n\n`
+        content += projectType == "poetry" ? `ENV POETRY_VERSION=2.1.3\n` : ""
+        content += projectType == "poetry" ? `ENV POETRY_VENV=/opt/poetry-venv\n\n` : ""
+        content += projectType == "poetry" ? `ENV PATH="$POETRY_VENV/bin:$PATH"\n\n` : ""
+        content += projectType == "poetry" ? `RUN python3 -m venv $POETRY_VENV && \ \n` : ""
+        content += projectType == "poetry" ? `  $POETRY_VENV/bin/pip install -U pip setuptools && \ \n` : ""
+        content += projectType == "poetry" ? `  $POETRY_VENV/bin/pip install poetry==$POETRY_VERSION && \ \n` : ""
+        content += projectType == "poetry" ? `  poetry config virtualenvs.create false \n\n` : ""
+
+        // content += `RUN adduser -D appuser && chown -R appuser /app\n\n`
+        // content += `USER appuser\n\n`
+
+        // Instalacion de dependencias con pip
+        content += projectType == "pip"? `COPY requirements.txt .\n\n` : "";
+        content += projectType == "pip"? "RUN pip install --no-cache-dir -r requirements.txt\n\n" : "";
+
+        // Instalacion de dependencias con poetry
+        content += projectType == "poetry" ? `COPY pyproject.toml poetry.lock* .\n\n` : ""
+        content += projectType == "poetry" ? `RUN poetry install\n\n` : ""
+        
+        content += `COPY . .\n\n`;
+        content += "EXPOSE 8000\n\n";
+        content += `CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]`
+        return content;
+    }
 }

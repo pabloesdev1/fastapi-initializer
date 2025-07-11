@@ -22,6 +22,8 @@ interface FastAPIProjectContextProps {
     dependencies: Dependencie[];
     features: Object,
     projectFilesStructure: Object,
+    previousFileSelected: string,
+    currentFileSelected: string,
     setProjectName: (projectName: string) => void;
     setProjectDescription: (projectDescription: string) => void;
     setPythonVersion: (pythonVersion: string) => void;
@@ -35,6 +37,8 @@ interface FastAPIProjectContextProps {
     setDependencies: (dependencies: Dependencie[]) => void;
     setFeatures: (features: Object) => void;
     setProjectFilesStructure: (projectFilesStructure: Object) => void;
+    setPreviousFileSelected: (previousFileSelected: string) => void;
+    setCurrentFileSelected: (currentFileSelected: string) => void;
 }
 
 const FastAPIProjectContext = createContext<FastAPIProjectContextProps | undefined>(undefined);
@@ -95,6 +99,9 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
         }
     );
     const [projectFilesStructure, setProjectFilesStructure] = useState<Object>({});
+    const [previousFileSelected, setPreviousFileSelected] = useState<string>("app/main.py");
+    const [currentFileSelected, setCurrentFileSelected] = useState<string>("app/main.py");
+
 
     // useEffect(() => {
     //     fetch("https://api.github.com/repositories/160919119/releases")
@@ -118,6 +125,8 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
                 dependencies,
                 features,
                 projectFilesStructure,
+                previousFileSelected,
+                currentFileSelected,
                 setProjectName,
                 setProjectDescription,
                 setProjectType,
@@ -130,7 +139,9 @@ export const FastAPIProjectProvider = ({ children }: { children: ReactNode }) =>
                 setIncludeCICD,
                 setDependencies,
                 setFeatures,
-                setProjectFilesStructure
+                setProjectFilesStructure,
+                setPreviousFileSelected,
+                setCurrentFileSelected,
             }}
         >
             {children}

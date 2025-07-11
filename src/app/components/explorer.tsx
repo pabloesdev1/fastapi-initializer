@@ -32,8 +32,10 @@ export default function ExplorerComponent({ }: {}) {
         features,
         includeOAuth2,
         includeCICD,
+        currentFileSelected,
+        setCurrentFileSelected,
     } = useFastAPIProjectContext();
-    const [currentFile, setCurrentFile] = useState("app/main.py");  // manejsarlo con estado global para cambiarlo al habilitar o deshabilitar opciones
+    // const [currentFile, setcurrentFile] = useState("app/main.py");  // manejsarlo con estado global para cambiarlo al habilitar o deshabilitar opciones
     const [fileContent, setFileContent] = useState<string | null>("");
     const [fileType, setFileType] = useState<string>("");
     const [projectComponents, setProjectComponent] = useState();
@@ -172,7 +174,6 @@ export default function ExplorerComponent({ }: {}) {
         },
     }
 
-
     type TreeNode = {
         name: string;
         content: string | TreeNodeMap;
@@ -183,10 +184,9 @@ export default function ExplorerComponent({ }: {}) {
     };
     function renderTree(node: TreeNodeMap) {
         return Object.entries(node).map(([key, value]) => {
-            console.log(key);
             if (typeof value.content === 'object') {
                 return (
-                    <TreeView.Item id={value.name} key={value.name} defaultExpanded onSelect={() => { setCurrentFile(value.name) }} className="treeDirectories">
+                    <TreeView.Item id={value.name} key={value.name} defaultExpanded onSelect={() => { setCurrentFileSelected(value.name) }} className="treeDirectories">
                         {/* Se elimina el icono de directorio */}
                         {/* <TreeView.LeadingVisual> */}
                             {/* <TreeView.DirectoryIcon /> */}
@@ -198,11 +198,13 @@ export default function ExplorerComponent({ }: {}) {
                     </TreeView.Item>
                 );
             }
+            
             return value.content != "" ? (
-                <TreeView.Item id={value.name} key={value.name} onSelect={() => { setCurrentFile(value.name) }} className="treeItems">
+                <TreeView.Item id={value.name} key={value.name} onSelect={() => { setCurrentFileSelected(value.name) }} className="treeItems">
                     <span style={{ fontSize: 12}}>{key}</span>
                 </TreeView.Item>
             ): "";
+            
         });
     }
 
@@ -223,12 +225,10 @@ export default function ExplorerComponent({ }: {}) {
 
     useEffect(() => {
         // siempre que cambia el current file se renderiza nuevamente
-        const content = findFileContent(projectTree, currentFile);
+        const content = findFileContent(projectTree, currentFileSelected);
         setFileContent(content);
-        setFileType(filesManager.getFileType(currentFile));
-    }, [currentFile]);
-
-
+        setFileType(filesManager.getFileType(currentFileSelected));
+    }, [currentFileSelected]);
 
     return (
         <>

@@ -398,4 +398,56 @@ SessionDep = Annotated[Session, Depends(get_db)]
         content += `CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]`
         return content;
     }
+
+    createDockerComposeFile(includeDatabase: boolean){
+        let content: string = ''
+        content += `services:\n\n`
+        content += includeDatabase? `  db: \n`: ""
+        content += includeDatabase? `    image: postgres:17.4-alpine\n`: ""
+        content += includeDatabase? `    container_name: app-postgres-service\n`: ""
+        content += includeDatabase? `    hostname: db\n`: ""
+        content += includeDatabase? `    restart: unless-stopped\n`: ""
+        content += includeDatabase? `    ports:\n`: ""
+        content += includeDatabase? `      - '5432:5432'\n`: ""
+        content += includeDatabase? `    environment:\n`: ""
+        content += includeDatabase? "      - POSTGRES_USER=${POSTGRES_USER\n": ""
+        content += includeDatabase? "      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}\n": ""
+        content += includeDatabase? "      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}\n": ""
+        content += includeDatabase? "      - POSTGRES_DB=${POSTGRES_DB}\n": ""
+        content += includeDatabase? `    volumes:\n`: ""
+        // content += includeDatabase? "      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql\n": ""
+        content += includeDatabase? "      - app-postgres-vol:/var/lib/postgresql/data\n": ""
+        content += includeDatabase? `    env_file:\n`: ""
+        content += includeDatabase? "      - .env\n": ""
+        content += includeDatabase? `    healthcheck:\n`: ""
+        content += includeDatabase? '      test: [ "CMD-SHELL", "pg_isready -U postgres" ]\n': ""
+        content += includeDatabase? "      interval: 5s\n": ""
+        content += includeDatabase? "      timeout: 5s\n": ""
+        content += includeDatabase? "      retries: 5\n\n": ""
+        content += includeDatabase? `  adminer: \n`: ""
+        content += includeDatabase? `    image: adminer\n`: ""
+        content += includeDatabase? `    container_name: app-adminer-service\n`: ""
+        content += includeDatabase? `    hostname: db\n`: ""
+        content += includeDatabase? `    restart: unless-stopped\n`: ""
+        content += includeDatabase? `    ports:\n`: ""
+        content += includeDatabase? `      - '8080:8080'\n`: ""
+        content += includeDatabase? `    depends_on:\n`: ""
+        content += includeDatabase? "      db\n": ""
+        content += includeDatabase? "        condition: service_healthy\n\n": ""
+        content += `  app: \n`
+        content += `    build: .\n`
+        content += `    container_name: app-fastapi-service\n`
+        content += `    hostname: app\n`
+        content += `    restart: unless-stopped\n`
+        content += `    ports:\n`
+        content += `      - '8000:8000'\n`
+        content += `    env_file:\n`
+        content += "      - .env\n"
+        content += includeDatabase?`    depends_on:\n` : ""
+        content += includeDatabase?"      db\n" : ""
+        content += includeDatabase?"        condition: service_healthy\n\n" : ""
+        content += includeDatabase? "volumes:\n": ""
+        content += includeDatabase? "  app-postgres-vol:\n": ""
+        return content;
+    }
 }

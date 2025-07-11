@@ -156,7 +156,7 @@ export default function ExplorerComponent({ }: {}) {
         },
         "docker-compose.yaml": {
             "name": "docker-compose.yaml",
-            "content": dockerizeApp ? "Docker Compose" : ""
+            "content": dockerizeApp ? filesManager.createDockerComposeFile(includeDatabase) : ""
         },
         "README.md": {
             "name": "README.md",

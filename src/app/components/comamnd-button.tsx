@@ -5,10 +5,17 @@ const styles = {
     borderColor: "#2b4048"
 }
 
-export default function CommandButtonComponent({ action, command }: { action: string, command: string }) {
+export default function CommandButtonComponent({ action, command, onClick }: { action: string, command: string, onClick: any }) {
 
     return (
-        <button type="button" style={styles} className="btn btn-md btn-outline-info"><b>{action}</b> Ctrl+{command}</button>
+        <button
+            type="button"
+            style={styles}
+            onClick={onClick}
+            className="btn btn-md btn-outline-info"
+        >
+            <b>{action}</b> Ctrl+{command}
+        </button>
         // <button type="button" className="btn btn-md btn-outline-info"><b>Generate</b> Ctrl+Enter</button>
     )
 

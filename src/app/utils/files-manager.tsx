@@ -107,7 +107,7 @@ export class FilesManager {
         content += "```bash\n"
         content += `${projectType == "poetry" ? "poetry install\n" : ""}`
         content += `${projectType == "pip" ? "pip install --upgrade pip\n" : ""}`
-        content += `${projectType == "pip" ? "pip install -r requirementes.txt\n" : ""}`
+        content += `${projectType == "pip" ? "pip install -r requirements.txt\n" : ""}`
         content += "```\n"
         content += "Run FastAPI application\n"
         content += "```bash\n"
@@ -127,12 +127,14 @@ export class FilesManager {
             content += `    stock: int = Field()\n`;
             content += `    available: bool = Field()\n\n\n`;
             content += `class ItemCreateIn(ItemBase): ...\n\n\n`;
-            content += `class ItemUpdateIn(ItemBase): ...\n\n\n`;
-            content += `class ItemDetail(ItemBase): ...\n`;
+            content += `class ItemCreateOut(SQLModel):\n`;
             content += `    id: int = Field()\n\n\n`;
-            content += `class Items(ItemBase): ...\n`;
-            content += `    data: list[ItemDetail] = Field()\n\n\n`;
-            content += `class Item(ItemBase, table=True): ...\n`;
+            content += `class ItemUpdateIn(ItemBase): ...\n\n\n`;
+            content += `class Item(ItemBase):\n`;
+            content += `    id: int = Field()\n\n\n`;
+            content += `class Items(ItemBase):\n`;
+            content += `    data: list[Item] = Field()\n\n\n`;
+            content += `class Item(ItemBase, table=True):\n`;
             content += `    id: int = Field(default=None, primary_key=True)\n\n`;
         } else {
             content += `from pydantic import BaseModel, Field\n\n`;
@@ -142,11 +144,13 @@ export class FilesManager {
             content += `    stock: int = Field()\n`;
             content += `    available: bool = Field()\n\n\n`;
             content += `class ItemCreateIn(ItemBase): ...\n\n\n`;
-            content += `class ItemUpdateIn(ItemBase): ...\n\n\n`;
-            content += `class ItemDetail(ItemBase): ...\n`;
+            content += `class ItemCreateOut(BaseModel):\n`;
             content += `    id: int = Field()\n\n\n`;
-            content += `class Items(ItemBase): ...\n`;
-            content += `    data: list[ItemDetail] = Field()\n\n`;
+            content += `class ItemUpdateIn(ItemBase): ...\n\n\n`;
+            content += `class Item(ItemBase):\n`;
+            content += `    id: int = Field()\n\n\n`;
+            content += `class Items(ItemBase):\n`;
+            content += `    data: list[Item] = Field()\n\n`;
         }
         return content
     }

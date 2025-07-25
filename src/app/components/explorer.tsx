@@ -9,12 +9,25 @@ import { coy } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import "swagger-ui-react/swagger-ui.css"
 import ReactMarkdown from "react-markdown";
+import { RotatingLines } from "react-loader-spinner";
 
 import { pluralize } from "../utils/pluralize";
 import { FilesManager } from "../utils/files-manager";
 import { useFastAPIProjectContext } from "../contexts/project";
 import {} from '@primer/react'
 
+
+function Loader() {
+  return (
+    <RotatingLines
+      strokeColor="grey"
+      strokeWidth="5"
+      animationDuration="0.75"
+      width="96"
+      visible={true}
+    />
+  )
+}
 
 
 export default function ExplorerComponent({ }: {}) {
@@ -34,11 +47,14 @@ export default function ExplorerComponent({ }: {}) {
         includeCICD,
         currentFileSelected,
         setCurrentFileSelected,
+        projectFilesStructure,
+        setProjectFilesStructure,
     } = useFastAPIProjectContext();
     // const [currentFile, setcurrentFile] = useState("app/main.py");  // manejsarlo con estado global para cambiarlo al habilitar o deshabilitar opciones
     const [fileContent, setFileContent] = useState<string | null>("");
     const [fileType, setFileType] = useState<string>("");
     const [projectComponents, setProjectComponent] = useState();
+    const [isDataLoading, setIsDataLoading] = useState(false);
 
     const filesManager = new FilesManager();
 
@@ -225,13 +241,20 @@ export default function ExplorerComponent({ }: {}) {
 
     useEffect(() => {
         // siempre que cambia el current file se renderiza nuevamente
+        // setIsDataLoading(true);
+        setProjectFilesStructure(projectTree);
         const content = findFileContent(projectTree, currentFileSelected);
         setFileContent(content);
         setFileType(filesManager.getFileType(currentFileSelected));
+        // setTimeout(() => {
+        //     setIsDataLoading(false);
+        // }, 500);
     }, [currentFileSelected]);
+
 
     return (
         <>
+            
             <div className="row container">
                 <div className="col-lg-3 col-md-3 col-sm-3 mt-3" style={{height:500, overflow:"auto"}}>
                     <TreeView aria-label="Files">
@@ -247,15 +270,18 @@ export default function ExplorerComponent({ }: {}) {
                             </CopyToClipboard>
                         </div>
                     </div>
-
+                    {isDataLoading?
+                    <Loader /> :
                     <SyntaxHighlighter language={fileType ? fileType : ""} showLineNumbers style={oneDark} customStyle={{ fontSize: '0.8rem', marginTop: 20, borderRadius: '1px', padding: '0px' }}>
                         {fileContent ? fileContent : ""}
                     </SyntaxHighlighter>
+                    }
 
                     {/* <ReactMarkdown>{fileContent}</ReactMarkdown> */}
 
                 </div>
             </div>
+            
         </>
     )
 

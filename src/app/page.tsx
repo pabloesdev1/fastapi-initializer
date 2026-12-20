@@ -46,8 +46,11 @@ export default function Home() {
         </div>
 
       </FastAPIProjectProvider>
-      <AITest />
 
+      {/*
+      <AITest />
+      */}
+   
     </main>
   );
 }

@@ -7,6 +7,7 @@ import ProjectDataSection from "./components/sections/project-data";
 import { FastAPIProjectProvider, useFastAPIProjectContext } from "./contexts/project";
 import FilesSwaggerDocSection from "./components/sections/files-swagger-doc";
 import DependenciesSection from "./components/sections/dependencies";
+import AITest from "./components/ai-assistant/ai-test";
 
 
 export default function Home() {
@@ -45,6 +46,7 @@ export default function Home() {
         </div>
 
       </FastAPIProjectProvider>
+      <AITest />
 
     </main>
   );

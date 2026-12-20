@@ -8,6 +8,7 @@ import { FastAPIProjectProvider, useFastAPIProjectContext } from "./contexts/pro
 import FilesSwaggerDocSection from "./components/sections/files-swagger-doc";
 import DependenciesSection from "./components/sections/dependencies";
 import AITest from "./components/ai-assistant/ai-test";
+import TutorialCard from "./components/tutorial-card";
 
 
 export default function Home() {
@@ -32,6 +33,12 @@ export default function Home() {
           <HeaderSection />
         </div>
 
+        <div className="row">
+  <div className="col-12">
+    <TutorialCard />
+  </div>
+</div>
+
         <div className="row" style={{marginTop: 30}}>
           {/* Left Section */}
           <div className="col-sm-12 col-md-5 col-lg-5"  style={{paddingRight:40}}>
@@ -46,6 +53,12 @@ export default function Home() {
         </div>
 
       </FastAPIProjectProvider>
+
+
+
+
+      
+      
 
       {/*
       <AITest />

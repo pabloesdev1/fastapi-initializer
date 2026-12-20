@@ -29,6 +29,83 @@ input[type="radio"]:checked::before {
 }
 
 
+.tutorial-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 25px;
+  margin-top: 25px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.25s ease;
+}
+
+.tutorial-card:hover {
+  border-color: #22c55e;
+  background: #243247;
+  transform: translateY(-2px);
+}
+
+.tutorial-icon {
+  min-width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.tutorial-content {
+  flex: 1;
+}
+
+.tutorial-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #4ade80;
+}
+
+.tutorial-content h3 {
+  font-size: 16px;
+  color: #f1f5f9;
+  margin: 7px 0;
+}
+
+.tutorial-content p {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.tutorial-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+.tutorial-youtube {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 576px) {
+  .tutorial-card {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .tutorial-youtube {
+    display: none;
+  }
+}
+
 
 
 /* .values{
